@@ -42,6 +42,9 @@ captures/
 tmp/
 temp/
 
+# Gói tài liệu giao việc trong docs/planning/ được commit để thành viên tải từ GitHub
+!docs/planning/**/*.zip
+
 # OS
 .DS_Store
 Thumbs.db
