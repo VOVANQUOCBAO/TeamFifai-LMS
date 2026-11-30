@@ -9,7 +9,7 @@ Hệ thống quản lý thư viện trường học cho đồ án INT4211: Andro
 ## Bắt đầu từ đâu
 
 1. Đọc [bảng người phụ trách và vị trí đặt file](docs/OWNERSHIP.md).
-2. Đọc [kế hoạch tuần 9](docs/planning/week-09/00_TongHop_Tuan9.md) và checklist của mình.
+2. Đọc [kế hoạch tuần 13](docs/planning/week-13/00_TongHop_Tuan13.md) — bốn gói việc cho mốc "bản chạy được" — và checklist của mình; bối cảnh phân tích ở [kế hoạch tuần 9](docs/planning/week-09/00_TongHop_Tuan9.md).
 3. Xem [cách dùng nhánh, commit và PR](docs/github-workflow.md).
 4. Đọc [hợp đồng chung bản nháp](docs/contract-v1.md); xác nhận API và chính sách với nhóm trước khi viết chức năng.
 
