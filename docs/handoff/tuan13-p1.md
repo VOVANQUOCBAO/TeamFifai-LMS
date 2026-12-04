@@ -31,4 +31,4 @@ npm start
 - Repo nhóm đang có hợp đồng v1.0.0. Khi tag v1.1.0 có mặt, đối chiếu trường báo cáo theo hợp đồng mới. Hàm phạt lũy tiến `tinhPhat(soNgay)` ở `backend/src/modules/reports/fine.js` sẵn để Người 2 dùng chung khi tích hợp. Seed phạt gốc lưu 12.000 đồng cho 4 ngày. Báo cáo tiền phạt đọc số tiền đã lưu, báo cáo quá hạn tính 9.000 đồng theo biểu mới.
 - Mở bucket công khai `anh-bia`, tải ảnh mặc định lên Supabase, kiểm tra URL ẩn danh rồi chạy SQL gán bìa trong [hướng dẫn dữ liệu](../../backend/database/README.md). Đo thời gian seed và chạy lại SQL đối chiếu trên Supabase. Đặt `SUPABASE_URL` và `SUPABASE_SERVICE_KEY` trong Render Environment.
 - Người 2 triển khai endpoint job. Đặt `JOB_SECRET` trên Render, cùng `API_URL` và `JOB_SECRET` trong GitHub Actions Secrets. Khi workflow đã có trên nhánh mặc định, chạy `workflow_dispatch` và lưu log HTTP 200. Kiểm tra 401 trên endpoint thật với secret sai.
-- Tài khoản GitHub đang xác thực trên máy bị repo nhóm từ chối quyền push (HTTP 403). Nhánh và các commit đã lưu cục bộ.
+- Nhánh `member1/backend` đã được đẩy lên repo nhóm bằng tài khoản GitHub `Nguyen-DucQuang`.
