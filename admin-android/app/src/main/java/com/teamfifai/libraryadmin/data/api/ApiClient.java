@@ -1,12 +1,18 @@
 package com.teamfifai.libraryadmin.data.api;
 
 import com.teamfifai.libraryadmin.BuildConfig;
+
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/** Khung Retrofit. Chua co interface API: cho hop dong duoc chot, khong tu doan. */
 public final class ApiClient {
+
     private static Retrofit retrofit;
+
+    private static AuthApi authApi;
+    private static BookApi bookApi;
+    private static ReaderApi readerApi;
+    private static LoanApi loanApi;
 
     public static Retrofit get() {
         if (retrofit == null) {
@@ -17,5 +23,35 @@ public final class ApiClient {
         }
         return retrofit;
     }
-    private ApiClient() {}
+
+    public static AuthApi getAuthApi() {
+        if (authApi == null) {
+            authApi = get().create(AuthApi.class);
+        }
+        return authApi;
+    }
+
+    public static BookApi getBookApi() {
+        if (bookApi == null) {
+            bookApi = get().create(BookApi.class);
+        }
+        return bookApi;
+    }
+
+    public static ReaderApi getReaderApi() {
+        if (readerApi == null) {
+            readerApi = get().create(ReaderApi.class);
+        }
+        return readerApi;
+    }
+
+    public static LoanApi getLoanApi() {
+        if (loanApi == null) {
+            loanApi = get().create(LoanApi.class);
+        }
+        return loanApi;
+    }
+
+    private ApiClient() {
+    }
 }

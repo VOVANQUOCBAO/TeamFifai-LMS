@@ -4,23 +4,27 @@ package com.teamfifai.libraryadmin.ui.catalog.books;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.textfield.TextInputEditText;
 import com.teamfifai.libraryadmin.R;
+import com.teamfifai.libraryadmin.data.api.ApiClient;
+import com.teamfifai.libraryadmin.data.dto.ApiResponse;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
+import com.teamfifai.libraryadmin.session.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class BooksActivity extends AppCompatActivity {
 
@@ -30,11 +34,14 @@ public class BooksActivity extends AppCompatActivity {
     private BookAdapter adapter;
     private EditText edtSearch;
     private TextView tvBookCount;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_books);
+
+        session = new SessionManager(this);
 
         edtSearch = findViewById(R.id.edtSearchBook);
         tvBookCount = findViewById(R.id.tvBookCount);
@@ -42,74 +49,148 @@ public class BooksActivity extends AppCompatActivity {
         RecyclerView rvBooks = findViewById(R.id.rvBooks);
         rvBooks.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new BookAdapter(displayedBooks, new BookAdapter.BookActionListener() {
-            @Override
-            public void onEdit(BookDto book) {
-                showBookDialog(book);
-            }
+        adapter = new BookAdapter(displayedBooks,
+                new BookAdapter.BookActionListener() {
+                    @Override
+                    public void onEdit(BookDto book) {
+                        showUnsupportedMessage();
+                    }
 
-            @Override
-            public void onDelete(BookDto book) {
-                allBooks.remove(book);
-                filterBooks(edtSearch.getText().toString());
-                Toast.makeText(BooksActivity.this,
-                        "Đã xóa sách khỏi danh sách mẫu",
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
+                    @Override
+                    public void onDelete(BookDto book) {
+                        showUnsupportedMessage();
+                    }
+                });
 
         rvBooks.setAdapter(adapter);
 
-        loadSampleBooks();
-
-        findViewById(R.id.btnAddBook).setOnClickListener(v -> showBookDialog(null));
+        findViewById(R.id.btnAddBook).setOnClickListener(v ->
+                showUnsupportedMessage());
 
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(
+                    CharSequence s, int start, int count, int after) {
+            }
 
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            public void onTextChanged(
+                    CharSequence s, int start, int before, int count) {
                 filterBooks(s.toString());
             }
 
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+            }
         });
+
+        loadBooks();
     }
 
-    private void loadSampleBooks() {
-        addSampleBook("B001", "Lập trình Java cơ bản",
-                "Nguyễn Văn A", "978604000001", 5);
+    private void loadBooks() {
+        String token = session.getToken();
 
-        addSampleBook("B002", "Cấu trúc dữ liệu và giải thuật",
-                "Trần Văn B", "978604000002", 3);
+        if (token == null || token.trim().isEmpty()) {
+            tvBookCount.setText("Phiên đăng nhập đã hết hạn");
+            Toast.makeText(this,
+                    "Vui lòng đăng nhập lại",
+                    Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        addSampleBook("B003", "Phát triển ứng dụng Android",
-                "Lê Văn C", "978604000003", 8);
+        tvBookCount.setText("Đang tải danh sách sách...");
+        allBooks.clear();
+        displayedBooks.clear();
+        adapter.notifyDataSetChanged();
 
-        filterBooks("");
-    }
+        ApiClient.getBookApi().getBooks(
+                "Bearer " + token,
+                null,
+                null,
+                1,
+                100
+        ).enqueue(new Callback<ApiResponse<List<BookDto>>>() {
 
-    private void addSampleBook(String id, String title,
-                               String author, String isbn, int available) {
-        BookDto book = new BookDto();
-        book.id = id;
-        book.nhanDe = title;
-        book.tacGia = author;
-        book.isbn = isbn;
-        book.soBanRanh = available;
-        allBooks.add(book);
+            @Override
+            public void onResponse(
+                    Call<ApiResponse<List<BookDto>>> call,
+                    Response<ApiResponse<List<BookDto>>> response) {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                if (response.isSuccessful() && response.body() != null) {
+                    ApiResponse<List<BookDto>> result = response.body();
+
+                    if (result.data != null) {
+                        allBooks.clear();
+                        allBooks.addAll(result.data);
+
+                        filterBooks(edtSearch.getText().toString());
+
+                        if (result.meta != null) {
+                            tvBookCount.setText(
+                                    "Danh sách sách (" + result.meta.total + ")");
+                        }
+                    } else {
+                        String message = result.error != null
+                                ? result.error.message
+                                : "Backend không trả về dữ liệu sách";
+
+                        tvBookCount.setText(message);
+                    }
+                } else {
+                    if (response.code() == 401 || response.code() == 403) {
+                        tvBookCount.setText("Không có quyền truy cập");
+                        Toast.makeText(BooksActivity.this,
+                                "Phiên đăng nhập không hợp lệ",
+                                Toast.LENGTH_SHORT).show();
+                    } else {
+                        tvBookCount.setText(
+                                "Không thể tải sách. Mã lỗi: " + response.code());
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(
+                    Call<ApiResponse<List<BookDto>>> call,
+                    Throwable t) {
+
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                tvBookCount.setText("Không thể kết nối Backend");
+
+                Toast.makeText(BooksActivity.this,
+                        "Lỗi kết nối: " + t.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void filterBooks(String keyword) {
         displayedBooks.clear();
 
-        String search = keyword.trim().toLowerCase();
+        String search = keyword == null
+                ? ""
+                : keyword.trim().toLowerCase();
 
         for (BookDto book : allBooks) {
-            String title = book.nhanDe == null ? "" : book.nhanDe.toLowerCase();
-            String author = book.tacGia == null ? "" : book.tacGia.toLowerCase();
+            if (book == null) {
+                continue;
+            }
+
+            String title = book.nhanDe == null
+                    ? ""
+                    : book.nhanDe.toLowerCase();
+
+            String author = book.tacGia == null
+                    ? ""
+                    : book.tacGia.toLowerCase();
 
             if (title.contains(search) || author.contains(search)) {
                 displayedBooks.add(book);
@@ -117,88 +198,20 @@ public class BooksActivity extends AppCompatActivity {
         }
 
         adapter.notifyDataSetChanged();
-        tvBookCount.setText("Danh sách sách (" + displayedBooks.size() + ")");
-    }
 
-    private void showBookDialog(BookDto existingBook) {
-        View dialogView = LayoutInflater.from(this)
-                .inflate(R.layout.dialog_book, null);
-
-        TextInputEditText edtTitle = dialogView.findViewById(R.id.edtBookTitle);
-        TextInputEditText edtAuthor = dialogView.findViewById(R.id.edtBookAuthor);
-        TextInputEditText edtIsbn = dialogView.findViewById(R.id.edtBookIsbn);
-        TextInputEditText edtAvailable = dialogView.findViewById(R.id.edtBookAvailable);
-
-        boolean isEditing = existingBook != null;
-
-        if (isEditing) {
-            edtTitle.setText(existingBook.nhanDe);
-            edtAuthor.setText(existingBook.tacGia);
-            edtIsbn.setText(existingBook.isbn);
-            edtAvailable.setText(String.valueOf(existingBook.soBanRanh));
+        if (allBooks.isEmpty()) {
+            tvBookCount.setText("Chưa có sách trong hệ thống");
+        } else if (displayedBooks.isEmpty()) {
+            tvBookCount.setText("Không tìm thấy sách phù hợp");
+        } else {
+            tvBookCount.setText(
+                    "Danh sách sách (" + displayedBooks.size() + ")");
         }
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEditing ? "Chỉnh sửa sách" : "Thêm sách mới")
-                .setView(dialogView)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Lưu", null)
-                .create();
-
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    String title = getValue(edtTitle);
-                    String author = getValue(edtAuthor);
-                    String isbn = getValue(edtIsbn);
-                    String availableText = getValue(edtAvailable);
-
-                    if (title.isEmpty() || author.isEmpty()
-                            || isbn.isEmpty() || availableText.isEmpty()) {
-                        Toast.makeText(this, "Vui lòng nhập đầy đủ thông tin",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    int available;
-                    try {
-                        available = Integer.parseInt(availableText);
-                        if (available < 0) {
-                            throw new NumberFormatException();
-                        }
-                    } catch (NumberFormatException e) {
-                        edtAvailable.setError("Số bản phải là số nguyên không âm");
-                        return;
-                    }
-
-                    BookDto book;
-
-                    if (isEditing) {
-                        book = existingBook;
-                    } else {
-                        book = new BookDto();
-                        book.id = "LOCAL_" + System.currentTimeMillis();
-                        allBooks.add(book);
-                    }
-
-                    book.nhanDe = title;
-                    book.tacGia = author;
-                    book.isbn = isbn;
-                    book.soBanRanh = available;
-
-                    filterBooks(edtSearch.getText().toString());
-
-                    Toast.makeText(this,
-                            isEditing ? "Đã cập nhật sách mẫu" : "Đã thêm sách mẫu",
-                            Toast.LENGTH_SHORT).show();
-
-                    dialog.dismiss();
-                }));
-
-        dialog.show();
     }
 
-    private String getValue(TextInputEditText editText) {
-        return editText.getText() == null
-                ? "" : editText.getText().toString().trim();
+    private void showUnsupportedMessage() {
+        Toast.makeText(this,
+                "Backend chưa cung cấp API thêm, sửa hoặc xóa sách",
+                Toast.LENGTH_LONG).show();
     }
 }

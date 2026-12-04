@@ -2,81 +2,100 @@
 package com.teamfifai.libraryadmin.ui.readers;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.teamfifai.libraryadmin.R;
+import com.teamfifai.libraryadmin.data.api.ApiClient;
+import com.teamfifai.libraryadmin.data.dto.ApiResponse;
 import com.teamfifai.libraryadmin.data.dto.ReaderDto;
-import com.google.android.material.textfield.TextInputEditText;
+import com.teamfifai.libraryadmin.session.SessionManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class ReadersActivity extends AppCompatActivity {
 
-    private final List<ReaderDto> allReaders = new ArrayList<>();
-    private final List<ReaderDto> displayedReaders = new ArrayList<>();
+    private final List<ReaderDto> readers = new ArrayList<>();
 
     private ReaderAdapter adapter;
     private EditText edtSearch;
     private TextView tvReaderCount;
+    private TextView tvReaderMessage;
+    private ProgressBar progressBar;
+
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private Runnable searchRunnable;
+
+    private Call<ApiResponse<List<ReaderDto>>> currentCall;
+
+    private SessionManager sessionManager;
+    private boolean activityDestroyed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_readers);
 
+        sessionManager = new SessionManager(this);
+
         edtSearch = findViewById(R.id.edtSearchReader);
         tvReaderCount = findViewById(R.id.tvReaderCount);
+        tvReaderMessage = findViewById(R.id.tvReaderMessage);
+        progressBar = findViewById(R.id.progressReaders);
 
         RecyclerView rvReaders = findViewById(R.id.rvReaders);
         rvReaders.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new ReaderAdapter(displayedReaders,
-                new ReaderAdapter.ReaderActionListener() {
-                    @Override
-                    public void onEdit(ReaderDto reader) {
-                        showReaderDialog(reader);
-                    }
-
-                    @Override
-                    public void onDelete(ReaderDto reader) {
-                        allReaders.remove(reader);
-                        filterReaders(edtSearch.getText().toString());
-
-                        Toast.makeText(ReadersActivity.this,
-                                "Đã xóa bạn đọc khỏi danh sách mẫu",
-                                Toast.LENGTH_SHORT).show();
-                    }
-                });
-
+        adapter = new ReaderAdapter(readers);
         rvReaders.setAdapter(adapter);
 
-        loadSampleReaders();
+        if (!sessionManager.canUseLibraryFunctions()) {
+            showMessage("Bạn không có quyền xem danh sách bạn đọc.");
+            return;
+        }
 
-        findViewById(R.id.btnAddReader).setOnClickListener(v ->
-                showReaderDialog(null));
+        if (sessionManager.getToken() == null
+                || sessionManager.getToken().trim().isEmpty()) {
+            showMessage("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+            return;
+        }
+
+        loadReaders("");
 
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start,
-                                          int count, int after) {
+            public void beforeTextChanged(
+                    CharSequence s, int start, int count, int after) {
             }
 
             @Override
-            public void onTextChanged(CharSequence s, int start,
-                                      int before, int count) {
-                filterReaders(s.toString());
+            public void onTextChanged(
+                    CharSequence s, int start, int before, int count) {
+
+                if (searchRunnable != null) {
+                    searchHandler.removeCallbacks(searchRunnable);
+                }
+
+                String keyword = s.toString().trim();
+
+                searchRunnable = () -> loadReaders(keyword);
+                searchHandler.postDelayed(searchRunnable, 350);
             }
 
             @Override
@@ -85,152 +104,129 @@ public class ReadersActivity extends AppCompatActivity {
         });
     }
 
-    private void loadSampleReaders() {
-        addSampleReader("R001", "Nguyễn Văn An",
-                "CNTT", "20/11/2027");
+    private void loadReaders(String keyword) {
+        String token = sessionManager.getToken();
 
-        addSampleReader("R002", "Trần Thị Bình",
-                "Quản trị kinh doanh", "15/12/2027");
+        if (token == null || token.trim().isEmpty()) {
+            showMessage("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+            return;
+        }
 
-        addSampleReader("R003", "Lê Minh Cường",
-                "Ngôn ngữ Anh", "10/01/2028");
+        if (currentCall != null) {
+            currentCall.cancel();
+        }
 
-        filterReaders("");
-    }
+        progressBar.setVisibility(View.VISIBLE);
+        tvReaderMessage.setVisibility(View.GONE);
+        tvReaderCount.setText("Đang tải danh sách bạn đọc...");
 
-    private void addSampleReader(String code, String name,
-                                 String className, String expiry) {
-        ReaderDto reader = new ReaderDto();
-        reader.id = code;
-        reader.maThe = code;
-        reader.hoTen = name;
-        reader.lopKhoa = className;
-        reader.hanThe = expiry;
-        reader.trangThai = "Hoạt động";
-        reader.gioiHanMuon = 5;
-        reader.soDangMuon = 0;
-        reader.tienPhatConNo = 0;
+        Call<ApiResponse<List<ReaderDto>>> call =
+                ApiClient.getReaderApi().getReaders(
+                        "Bearer " + token,
+                        keyword,
+                        1,
+                        50
+                );
 
-        allReaders.add(reader);
-    }
+        currentCall = call;
 
-    private void filterReaders(String keyword) {
-        displayedReaders.clear();
+        call.enqueue(new Callback<ApiResponse<List<ReaderDto>>>() {
+            @Override
+            public void onResponse(
+                    Call<ApiResponse<List<ReaderDto>>> call,
+                    Response<ApiResponse<List<ReaderDto>>> response) {
 
-        String search = keyword.trim().toLowerCase();
+                if (activityDestroyed || currentCall != call) {
+                    return;
+                }
 
-        for (ReaderDto reader : allReaders) {
-            String name = reader.hoTen == null
-                    ? "" : reader.hoTen.toLowerCase();
+                progressBar.setVisibility(View.GONE);
 
-            String code = reader.maThe == null
-                    ? "" : reader.maThe.toLowerCase();
+                if (!response.isSuccessful()) {
+                    String message = "Không thể tải danh sách bạn đọc. Mã lỗi: "
+                            + response.code();
 
-            if (name.contains(search) || code.contains(search)) {
-                displayedReaders.add(reader);
+                    if (response.code() == 401) {
+                        message = "Phiên đăng nhập đã hết hạn hoặc không hợp lệ.";
+                    } else if (response.code() == 403) {
+                        message = "Tài khoản không có quyền xem danh sách bạn đọc.";
+                    }
+
+                    showMessage(message);
+                    return;
+                }
+
+                ApiResponse<List<ReaderDto>> result = response.body();
+
+                if (result == null || result.data == null) {
+                    showMessage("Dữ liệu trả về không hợp lệ.");
+                    return;
+                }
+
+                readers.clear();
+                readers.addAll(result.data);
+                adapter.notifyDataSetChanged();
+
+                int total = result.meta != null
+                        ? result.meta.total
+                        : readers.size();
+
+                tvReaderCount.setText(
+                        "Danh sách bạn đọc (" + total + ")"
+                );
+
+                if (readers.isEmpty()) {
+                    showMessage(keyword.isEmpty()
+                            ? "Chưa có bạn đọc nào."
+                            : "Không tìm thấy bạn đọc phù hợp.");
+                } else {
+                    tvReaderMessage.setVisibility(View.GONE);
+                }
             }
-        }
 
-        adapter.notifyDataSetChanged();
-        tvReaderCount.setText(
-                "Danh sách bạn đọc (" + displayedReaders.size() + ")");
+            @Override
+            public void onFailure(
+                    Call<ApiResponse<List<ReaderDto>>> call,
+                    Throwable t) {
+
+                if (activityDestroyed || currentCall != call
+                        || call.isCanceled()) {
+                    return;
+                }
+
+                progressBar.setVisibility(View.GONE);
+
+                showMessage("Không kết nối được máy chủ. "
+                        + "Kiểm tra mạng và địa chỉ API.");
+            }
+        });
     }
 
-    private void showReaderDialog(ReaderDto existingReader) {
-        View dialogView = LayoutInflater.from(this)
-                .inflate(R.layout.dialog_reader, null);
+    private void showMessage(String message) {
+        progressBar.setVisibility(View.GONE);
+        readers.clear();
 
-        TextInputEditText edtName =
-                dialogView.findViewById(R.id.edtReaderName);
-
-        TextInputEditText edtCode =
-                dialogView.findViewById(R.id.edtReaderCode);
-
-        TextInputEditText edtClass =
-                dialogView.findViewById(R.id.edtReaderClass);
-
-        TextInputEditText edtExpiry =
-                dialogView.findViewById(R.id.edtReaderExpiry);
-
-        boolean isEditing = existingReader != null;
-
-        if (isEditing) {
-            edtName.setText(existingReader.hoTen);
-            edtCode.setText(existingReader.maThe);
-            edtClass.setText(existingReader.lopKhoa);
-            edtExpiry.setText(existingReader.hanThe);
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEditing
-                        ? "Chỉnh sửa bạn đọc" : "Thêm bạn đọc")
-                .setView(dialogView)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Lưu", null)
-                .create();
-
-        dialog.setOnShowListener(d ->
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                        .setOnClickListener(v -> {
-
-                            String name = getValue(edtName);
-                            String code = getValue(edtCode);
-                            String className = getValue(edtClass);
-                            String expiry = getValue(edtExpiry);
-
-                            if (name.isEmpty() || code.isEmpty()
-                                    || className.isEmpty()
-                                    || expiry.isEmpty()) {
-                                Toast.makeText(this,
-                                        "Vui lòng nhập đầy đủ thông tin",
-                                        Toast.LENGTH_SHORT).show();
-                                return;
-                            }
-
-                            for (ReaderDto reader : allReaders) {
-                                if (reader.maThe != null
-                                        && reader.maThe.equalsIgnoreCase(code)
-                                        && reader != existingReader) {
-                                    edtCode.setError("Mã thẻ đã tồn tại");
-                                    return;
-                                }
-                            }
-
-                            ReaderDto reader;
-
-                            if (isEditing) {
-                                reader = existingReader;
-                            } else {
-                                reader = new ReaderDto();
-                                reader.id = "LOCAL_" + System.currentTimeMillis();
-                                reader.trangThai = "Hoạt động";
-                                reader.gioiHanMuon = 5;
-                                reader.soDangMuon = 0;
-                                reader.tienPhatConNo = 0;
-                                allReaders.add(reader);
-                            }
-
-                            reader.hoTen = name;
-                            reader.maThe = code;
-                            reader.lopKhoa = className;
-                            reader.hanThe = expiry;
-
-                            filterReaders(edtSearch.getText().toString());
-
-                            Toast.makeText(this,
-                                    isEditing
-                                            ? "Đã cập nhật bạn đọc mẫu"
-                                            : "Đã thêm bạn đọc mẫu",
-                                    Toast.LENGTH_SHORT).show();
-
-                            dialog.dismiss();
-                        }));
-
-        dialog.show();
+        tvReaderCount.setText("Danh sách bạn đọc");
+        tvReaderMessage.setText(message);
+        tvReaderMessage.setVisibility(View.VISIBLE);
     }
 
-    private String getValue(TextInputEditText editText) {
-        return editText.getText() == null
-                ? "" : editText.getText().toString().trim();
+    @Override
+    protected void onDestroy() {
+        activityDestroyed = true;
+
+        if (searchRunnable != null) {
+            searchHandler.removeCallbacks(searchRunnable);
+        }
+
+        if (currentCall != null) {
+            currentCall.cancel();
+        }
+
+        super.onDestroy();
     }
 }

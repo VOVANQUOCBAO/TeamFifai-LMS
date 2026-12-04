@@ -1,11 +1,9 @@
 
 package com.teamfifai.libraryadmin.ui.readers;
 
-import android.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,51 +13,56 @@ import com.teamfifai.libraryadmin.R;
 import com.teamfifai.libraryadmin.data.dto.ReaderDto;
 
 import java.util.List;
+import java.util.Locale;
 
-public class ReaderAdapter extends RecyclerView.Adapter<ReaderAdapter.ReaderViewHolder> {
-
-    public interface ReaderActionListener {
-        void onEdit(ReaderDto reader);
-        void onDelete(ReaderDto reader);
-    }
+public class ReaderAdapter
+        extends RecyclerView.Adapter<ReaderAdapter.ReaderViewHolder> {
 
     private final List<ReaderDto> readers;
-    private final ReaderActionListener listener;
 
-    public ReaderAdapter(List<ReaderDto> readers, ReaderActionListener listener) {
+    public ReaderAdapter(List<ReaderDto> readers) {
         this.readers = readers;
-        this.listener = listener;
     }
 
     @NonNull
     @Override
-    public ReaderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ReaderViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent, int viewType) {
+
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_reader, parent, false);
+
         return new ReaderViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ReaderViewHolder holder, int position) {
+    public void onBindViewHolder(
+            @NonNull ReaderViewHolder holder, int position) {
+
         ReaderDto reader = readers.get(position);
 
-        holder.tvName.setText(reader.hoTen);
-        holder.tvCode.setText("Mã thẻ: " + reader.maThe);
+        holder.tvName.setText(valueOrDefault(reader.hoTen, "Chưa có họ tên"));
+        holder.tvCode.setText("Mã thẻ: "
+                + valueOrDefault(reader.maThe, "Chưa có"));
+
         holder.tvInfo.setText(
-                "Lớp/Khoa: " + reader.lopKhoa
-                        + " | Trạng thái: " + reader.trangThai
+                "Lớp/Khoa: " + valueOrDefault(reader.lopKhoa, "Chưa cập nhật")
+                        + "\nTrạng thái: "
+                        + valueOrDefault(reader.trangThai, "Chưa xác định")
+                        + "\nHạn thẻ: "
+                        + valueOrDefault(reader.hanThe, "Chưa cập nhật")
         );
 
-        holder.btnEdit.setOnClickListener(v -> listener.onEdit(reader));
+        String loanInfo = "Đang mượn: "
+                + numberOrZero(reader.soDangMuon)
+                + " / "
+                + numberOrZero(reader.gioiHanMuon);
 
-        holder.btnDelete.setOnClickListener(v ->
-                new AlertDialog.Builder(v.getContext())
-                        .setTitle("Xác nhận xóa")
-                        .setMessage("Bạn có chắc muốn xóa bạn đọc này?")
-                        .setNegativeButton("Hủy", null)
-                        .setPositiveButton("Xóa", (dialog, which) ->
-                                listener.onDelete(reader))
-                        .show()
+        holder.tvLoanInfo.setText(loanInfo);
+
+        holder.tvFine.setText(
+                "Tiền phạt còn nợ: "
+                        + formatMoney(reader.tienPhatConNo)
         );
     }
 
@@ -68,9 +71,27 @@ public class ReaderAdapter extends RecyclerView.Adapter<ReaderAdapter.ReaderView
         return readers.size();
     }
 
+    private String valueOrDefault(String value, String fallback) {
+        return value == null || value.trim().isEmpty()
+                ? fallback : value;
+    }
+
+    private int numberOrZero(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private String formatMoney(Integer value) {
+        int amount = numberOrZero(value);
+        return String.format(Locale.getDefault(), "%,d đ", amount);
+    }
+
     static class ReaderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvCode, tvInfo;
-        Button btnEdit, btnDelete;
+
+        TextView tvName;
+        TextView tvCode;
+        TextView tvInfo;
+        TextView tvLoanInfo;
+        TextView tvFine;
 
         ReaderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -78,8 +99,8 @@ public class ReaderAdapter extends RecyclerView.Adapter<ReaderAdapter.ReaderView
             tvName = itemView.findViewById(R.id.tvReaderName);
             tvCode = itemView.findViewById(R.id.tvReaderCode);
             tvInfo = itemView.findViewById(R.id.tvReaderInfo);
-            btnEdit = itemView.findViewById(R.id.btnEditReader);
-            btnDelete = itemView.findViewById(R.id.btnDeleteReader);
+            tvLoanInfo = itemView.findViewById(R.id.tvReaderLoanInfo);
+            tvFine = itemView.findViewById(R.id.tvReaderFine);
         }
     }
 }

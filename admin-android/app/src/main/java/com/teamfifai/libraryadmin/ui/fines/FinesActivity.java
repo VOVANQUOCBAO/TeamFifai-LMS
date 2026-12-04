@@ -1,85 +1,148 @@
+
 package com.teamfifai.libraryadmin.ui.fines;
 
 import android.os.Bundle;
 import android.graphics.Color;
-import android.widget.*;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
-import com.teamfifai.libraryadmin.data.demo.DemoAdminData;
 
 public class FinesActivity extends AppCompatActivity {
-    private LinearLayout list;
 
-    private int dp(int n) {
-        return (int) (n * getResources().getDisplayMetrics().density);
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    private TextView text(String value, int size) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(Color.rgb(35, 48, 75));
-        t.setPadding(0, dp(6), 0, dp(6));
-        return t;
+    private TextView createText(String value, int size, int color, boolean bold) {
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        text.setPadding(0, dp(6), 0, dp(6));
+
+        if (bold) {
+            text.setTypeface(null, Typeface.BOLD);
+        }
+
+        return text;
+    }
+
+    private GradientDrawable cardBackground() {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(Color.WHITE);
+        drawable.setCornerRadius(dp(14));
+        return drawable;
+    }
+
+    private void addSpace(LinearLayout parent, int height) {
+        parent.addView(new View(this),
+                new LinearLayout.LayoutParams(1, dp(height)));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.rgb(245, 246, 250));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
-        root.setBackgroundColor(Color.rgb(245, 246, 250));
+        root.setPadding(dp(20), dp(24), dp(20), dp(24));
+        scroll.addView(root);
 
-        root.addView(text("QUẢN LÝ TIỀN PHẠT", 23));
-        root.addView(text("Theo dõi khoản phạt và thanh toán", 14));
+        root.addView(createText(
+                "QUẢN LÝ TIỀN PHẠT",
+                23, Color.rgb(38, 59, 128), true
+        ));
 
-        ScrollView scroll = new ScrollView(this);
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        root.addView(scroll);
+        root.addView(createText(
+                "Theo dõi khoản phạt và thanh toán",
+                14, Color.GRAY, false
+        ));
 
-        setContentView(root);
-        render();
-    }
+        addSpace(root, 20);
 
-    private void render() {
-        list.removeAllViews();
+        LinearLayout summary = new LinearLayout(this);
+        summary.setOrientation(LinearLayout.VERTICAL);
+        summary.setPadding(dp(16), dp(16), dp(16), dp(16));
+        summary.setBackground(cardBackground());
+        root.addView(summary);
 
-        TextView summary = text(
-            "Số khoản chưa thanh toán: " + DemoAdminData.countUnpaidFines()
-            + "\nTổng tiền còn nợ: "
-            + String.format("%,d", DemoAdminData.totalUnpaidAmount()) + " VNĐ",
-            17
-        );
-        list.addView(summary);
+        summary.addView(createText(
+                "TỔNG QUAN TIỀN PHẠT",
+                16, Color.rgb(38, 59, 128), true
+        ));
 
-        for (DemoAdminData.Fine fine : DemoAdminData.fines) {
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(10), dp(14), dp(10));
-            card.setBackgroundColor(Color.WHITE);
+        addSpace(summary, 8);
 
-            card.addView(text("Bạn đọc: " + fine.reader, 16));
-            card.addView(text("Lý do: " + fine.reason, 14));
-            card.addView(text("Số tiền: " + String.format("%,d", fine.amount) + " VNĐ", 14));
-            card.addView(text("Trạng thái: " + (fine.paid ? "Đã thanh toán" : "Chưa thanh toán"), 14));
+        summary.addView(createText(
+                "Số khoản chưa thanh toán: Chưa có dữ liệu",
+                15, Color.DKGRAY, false
+        ));
 
-            if (!fine.paid) {
-                Button pay = new Button(this);
-                pay.setText("Xác nhận đã thanh toán");
-                card.addView(pay);
-                pay.setOnClickListener(v -> {
-                    fine.paid = true;
-                    render();
-                    Toast.makeText(this, "Đã cập nhật thanh toán demo", Toast.LENGTH_SHORT).show();
-                });
-            }
+        summary.addView(createText(
+                "Tổng tiền còn nợ: Chưa có dữ liệu",
+                15, Color.DKGRAY, false
+        ));
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-            params.bottomMargin = dp(12);
-            list.addView(card, params);
-        }
+        addSpace(root, 20);
+
+        root.addView(createText(
+                "DANH SÁCH KHOẢN PHẠT",
+                17, Color.rgb(38, 59, 128), true
+        ));
+
+        addSpace(root, 10);
+
+        LinearLayout emptyCard = new LinearLayout(this);
+        emptyCard.setOrientation(LinearLayout.VERTICAL);
+        emptyCard.setGravity(Gravity.CENTER);
+        emptyCard.setPadding(dp(18), dp(28), dp(18), dp(28));
+        emptyCard.setBackground(cardBackground());
+        root.addView(emptyCard);
+
+        emptyCard.addView(createText(
+                "Chưa có dữ liệu khoản phạt",
+                16, Color.DKGRAY, true
+        ));
+
+        emptyCard.addView(createText(
+                "Danh sách sẽ hiển thị khi Backend cung cấp API.",
+                14, Color.GRAY, false
+        ));
+
+        addSpace(root, 18);
+
+        LinearLayout notice = new LinearLayout(this);
+        notice.setOrientation(LinearLayout.VERTICAL);
+        notice.setPadding(dp(16), dp(16), dp(16), dp(16));
+        notice.setBackground(cardBackground());
+        root.addView(notice);
+
+        notice.addView(createText(
+                "API BACKEND CÒN THIẾU",
+                15, Color.rgb(38, 59, 128), true
+        ));
+
+        notice.addView(createText(
+                "• API lấy danh sách khoản phạt.\n" +
+                "• API xác nhận thanh toán.\n" +
+                "• API tổng hợp tiền phạt còn nợ.",
+                14, Color.DKGRAY, false
+        ));
+
+        notice.addView(createText(
+                "Ứng dụng chưa cập nhật hoặc hiển thị số liệu giả.",
+                14, Color.GRAY, false
+        ));
+
+        setContentView(scroll);
     }
 }

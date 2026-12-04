@@ -2,6 +2,7 @@
 package com.teamfifai.libraryadmin.ui.catalog.books;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,23 +34,55 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
 
     @NonNull
     @Override
-    public BookViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public BookViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent, int viewType) {
+
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_book, parent, false);
+
         return new BookViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull BookViewHolder holder, int position) {
+    public void onBindViewHolder(
+            @NonNull BookViewHolder holder, int position) {
+
         BookDto book = books.get(position);
 
-        holder.tvTitle.setText(book.nhanDe);
-        holder.tvAuthor.setText("Tác giả: " + book.tacGia);
+        holder.tvTitle.setText(safe(book.nhanDe));
+        holder.tvAuthor.setText("Tác giả: " + safe(book.tacGia));
+
         holder.tvInfo.setText(
-                "ISBN: " + book.isbn + " | Bản còn rảnh: " + book.soBanRanh
+                "ISBN: " + safe(book.isbn)
+                        + " | Bản còn rảnh: "
+                        + (book.soBanRanh == null ? 0 : book.soBanRanh)
         );
 
-        holder.btnEdit.setOnClickListener(v -> listener.onEdit(book));
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    v.getContext(),
+                    BookDetailActivity.class
+            );
+
+            intent.putExtra("book_id", book.id);
+            intent.putExtra("book_title", book.nhanDe);
+            intent.putExtra("book_author", book.tacGia);
+            intent.putExtra("book_isbn", book.isbn);
+            intent.putExtra("book_publisher", book.nxb);
+            intent.putExtra(
+                    "book_year",
+                    book.namXb == null ? "" : String.valueOf(book.namXb)
+            );
+            intent.putExtra(
+                    "book_available",
+                    book.soBanRanh == null ? 0 : book.soBanRanh
+            );
+
+            v.getContext().startActivity(intent);
+        });
+
+        holder.btnEdit.setOnClickListener(v ->
+                listener.onEdit(book));
 
         holder.btnDelete.setOnClickListener(v ->
                 new AlertDialog.Builder(v.getContext())
@@ -62,12 +95,18 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
         );
     }
 
+    private String safe(String value) {
+        return value == null || value.trim().isEmpty()
+                ? "Chưa cập nhật" : value;
+    }
+
     @Override
     public int getItemCount() {
         return books.size();
     }
 
     static class BookViewHolder extends RecyclerView.ViewHolder {
+
         TextView tvTitle, tvAuthor, tvInfo;
         Button btnEdit, btnDelete;
 
