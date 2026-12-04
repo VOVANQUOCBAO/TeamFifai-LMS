@@ -39,3 +39,13 @@ Các route `GET` dưới đây bắt đầu bằng `/api/v1` và yêu cầu toke
 | `/bao-cao/tien-phat` | `tu`, `den` lọc ngày phát sinh phạt, lấy ngày trả hoặc ngày hạn trả nếu phiếu chưa ghi ngày trả. `data` có `tongPhat`, `daThu`, `chuaThu`, `soPhat` và `theoThang` gồm `{ thang, soTien }`. Lấy tối đa 24 tháng gần nhất có dữ liệu trong khoảng lọc, sắp tăng dần. |
 
 Số ngày quá hạn là phần dương của chênh lệch ngày trả (hoặc ngày hiện tại với phiếu mở) và ngày hạn trả ở múi giờ Việt Nam. Tỷ lệ bằng số phiếu quá hạn chia tổng số phiếu, làm tròn đến 4 chữ số thập phân. Danh sách chi tiết lấy tối đa 20 phiếu quá hạn lâu nhất, gồm cả phiếu đã trả muộn. Tiền phạt lũy tiến theo ngày, 2.000 VNĐ/ngày cho ba ngày đầu, 3.000 VNĐ/ngày từ ngày 4 đến 10, và 5.000 VNĐ/ngày từ ngày 11. Ví dụ 4 ngày là 9.000 VNĐ, 12 ngày là 37.000 VNĐ.
+
+## Upload ảnh bìa
+
+`POST /api/v1/uploads/anh-bia` nhận token `ADMIN` hoặc `THU_THU` và một trường tệp `tep` trong `multipart/form-data`. Truyền UUID `sachId` qua query hoặc trường form. API nhận JPEG, PNG và WebP tối đa 2 MiB. HTTP 200 trả `{ data: { sachId, anhBia } }` và lưu URL công khai để `GET /api/v1/sach/{id}` đọc được.
+
+```powershell
+curl.exe -H "Authorization: Bearer $($session.data.token)" -F "tep=@database/seeds/platform/bia-mac-dinh.png;type=image/png" "$base/api/v1/uploads/anh-bia?sachId=30000000-0000-4000-8000-000000000001"
+```
+
+Dữ liệu form hoặc định dạng ảnh sai trả `400 TEP_KHONG_HOP_LE`. UUID sai trả `400 DU_LIEU_KHONG_HOP_LE`. Tệp quá cỡ trả `413 TEP_QUA_LON`. Sách không tồn tại trả `404 KHONG_TIM_THAY`. Lỗi truy cập Storage trả `502 LUU_TRU_KHONG_SAN_SANG`.
