@@ -79,7 +79,7 @@ router.get('/bao-cao/qua-han', ...staff, asyncHandler(async (req, res) => {
   `, dateRange(req.query));
   result.dsQuaHan = result.dsQuaHan.map((loan) => ({
     ...loan,
-    hanTra: new Date(loan.hanTra).toISOString(),
+    hanTra: new Date(loan.hanTra).toISOString().replace(/\.\d{3}Z$/, 'Z'), // quy ước chung: UTC không mili-giây
     tienPhatDuKien: tinhPhat(loan.soNgayQuaHan),
   }));
   res.json({ data: result });
