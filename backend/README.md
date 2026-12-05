@@ -1,4 +1,4 @@
-# Backend thư viện · Tuần 11
+# Backend thư viện · Tuần 13
 
 Phần nền tảng do Nguyễn Đức Quang phụ trách. Backend dùng Node.js 20, Express 4, PostgreSQL, `pg`, bcrypt và JWT. [OpenAPI v1.0.0](../contracts/openapi.yaml) và [hợp đồng DB](../contracts/database.md) là nguồn chuẩn cho mốc tuần 11. [Tài liệu gọi API](docs/api.md) có quyền và lệnh kiểm tra.
 
@@ -18,17 +18,17 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ```powershell
 npm run db:schema
-npm run db:seed
+npm run db:seed:platform
 npm start
 ```
 
-`schema.sql` là migration khởi đầu, dựng 10 bảng, khóa ngoại, ràng buộc và các index. `seed.sql` thêm dữ liệu tuần 11 cho DB demo. Hai script dùng giao dịch riêng. Chạy lại giữ dữ liệu đã có theo ID, kể cả trạng thái lưu thông và thời hạn đã seed trước đó. Để dựng một bộ demo có thời hạn mới, dùng database thử nghiệm trống. `npm start` chỉ chạy máy chủ HTTP.
+`schema.sql` dựng 10 bảng cùng các khóa ngoại, ràng buộc và index. `db:seed:platform` nạp `seed.sql` và seed nền tảng để đạt 300 nhan đề, 700 bản và 200 bạn đọc. `db:seed:all` nạp thêm seed lưu thông khi thư mục của Người 2 có mặt. Xem [dữ liệu và migration](database/README.md) để biết thứ tự nạp và cách gán ảnh bìa. `npm start` khởi động máy chủ HTTP.
 
 Gọi `http://localhost:3000/health` để kiểm tra kết nối PostgreSQL. Hai app dùng base URL `http://localhost:3000/api/v1/` khi truy cập được máy này, hoặc base URL HTTPS của Render khi chạy live.
 
 ## 3. Kiểm thử
 
-Dùng riêng database PostgreSQL thử nghiệm đã dựng schema và seed ở bước 2. Suite có thử chèn phiếu đang mở trùng trong một transaction được rollback.
+Dùng database PostgreSQL thử nghiệm riêng. Bộ `npm test` hiện dùng số lượng của seed Tuần 11, nên chạy `db:schema` rồi `db:seed` trên DB trống để kiểm tra bộ đó. Kết quả khi chạy cùng seed Tuần 13 có trong [bằng chứng kiểm thử](../docs/testing/evidence/p1/README.md).
 
 ```powershell
 $env:TEST_DATABASE_URL = 'postgresql://postgres:local-password@127.0.0.1:5432/thu_vien_demo'
@@ -39,12 +39,18 @@ Dùng `TEST_DATABASE_SSL=true` nếu DB kiểm thử yêu cầu TLS. Kiểm tra 
 
 ## 4. Supabase và Render
 
-1. Trong Supabase, mở **Connect → Session pooler**, lấy chuỗi kết nối cổng `5432`. Mã hóa percent cho ký tự đặc biệt trong mật khẩu nếu tự điền URI. Dùng PostgreSQL owner của dự án demo để chạy `npm run db:schema` rồi `npm run db:seed` với `DATABASE_SSL=true` và CA phù hợp. Có thể áp dụng lần lượt hai tệp SQL trong Supabase SQL Editor. Các bảng bật Row Level Security và backend truy cập qua kết nối `pg`.
-2. Trong Render, tạo **Web Service** từ repository nhóm. Chọn nhánh `member1/backend`, **Root Directory** `backend`, **Build Command** `npm ci`, **Start Command** `npm start`, **Health Check Path** `/health`. Dùng **Node** và đặt `NODE_VERSION=20.20.2` theo stack của môn. Render cấp `PORT`.
-3. Đặt `NODE_ENV=production`, `DATABASE_URL`, `DATABASE_SSL=true`, `DATABASE_CA_CERT` nếu cần và khóa `JWT_SECRET` riêng trong Render Environment. Tuần 11 dùng PostgreSQL trực tiếp qua `pg`. Các biến Supabase Storage sẽ được cấu hình khi tích hợp ảnh bìa.
-4. Sau khi Render triển khai, kiểm tra `GET https://<dịch-vụ>.onrender.com/health`, thử đăng nhập và gọi ba API đọc dữ liệu. Ghi URL HTTPS và SHA đã triển khai theo [bàn giao](../handoff/member1.md). Base URL của app có hậu tố `/api/v1/`.
+1. Trong Supabase, mở **Connect → Session pooler**, lấy chuỗi kết nối cổng `5432`. Dùng PostgreSQL owner của dự án demo để chạy `npm run db:schema` rồi `npm run db:seed:platform` với `DATABASE_SSL=true` và CA phù hợp.
+2. Trong Render, dùng [Blueprint](../render.yaml) trên nhánh `member2/integration`. Từ dashboard, đặt `DATABASE_URL`, `DATABASE_CA_CERT` nếu cần và `JWT_SECRET` theo cấu hình dịch vụ.
+3. Tạo bucket public `anh-bia` theo [hướng dẫn dữ liệu](database/README.md). Đặt `SUPABASE_URL` là Project URL HTTPS và `SUPABASE_SERVICE_KEY` là khóa máy chủ Supabase (`sb_secret_…` hoặc khóa legacy `service_role`) trong Render Environment. Khi chạy local, đặt các biến này trong `.env`.
+4. Sau khi Render triển khai, kiểm tra `/health`, bốn báo cáo và upload bìa trên URL HTTPS. Base URL của hai app có hậu tố `/api/v1/`.
 
 [Chuỗi kết nối và CA của Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Triển khai Express trên Render](https://render.com/docs/deploy-node-express-app) · [Chọn phiên bản Node trên Render](https://render.com/docs/node-version)
+
+## Job hết giữ 48 giờ
+
+Trong **GitHub → Settings → Secrets and variables → Actions**, đặt `API_URL` là URL gốc HTTPS của dịch vụ Render, ví dụ `https://teamfifai-lms-api.onrender.com`, và đặt `JOB_SECRET`. Trong **Render → Environment**, đặt `JOB_SECRET` cùng giá trị. Nhập các giá trị trên dashboard.
+
+Sau khi workflow có trên nhánh mặc định và endpoint của Người 2 đã deploy, vào **Actions → Job thư viện → Run workflow**. Workflow chạy mỗi 10 phút, gọi `GET /health` để kiểm tra Render và kết nối DB, rồi gọi job bằng `x-job-secret`. Hai bước ghi mã HTTP và yêu cầu 200.
 
 ## Dữ liệu demo
 
@@ -54,7 +60,7 @@ Dùng `TEST_DATABASE_SSL=true` nếu DB kiểm thử yêu cầu TLS. Kiểm tra 
 | `thuthu@thuviendemo.test` | `THU_THU` |
 | `bandoc@thuviendemo.test` | `BAN_DOC` |
 
-Ba tài khoản trong [hợp đồng demo](../contracts/demo-ids.json) dùng mật khẩu `DemoLib!4211` trên DB thử nghiệm. Seed gồm 20 nhan đề, 40 bản, 10 bạn đọc và 12 tài khoản. `BD0001` đủ điều kiện mượn `BS0001`. `BD0002` đang mượn `BS0002`. `BD0003` hết hạn, `BD0004` có thẻ khóa, `BD0005` còn nợ 12.000 VNĐ và `BD0006` đang mượn 2/3 bản. Tài khoản `bandoc10@thuviendemo.test` để kiểm tra khóa đăng nhập.
+Ba tài khoản trong [hợp đồng demo](../contracts/demo-ids.json) dùng mật khẩu `DemoLib!4211` trên DB thử nghiệm. Seed gốc gồm 20 nhan đề, 40 bản, 10 bạn đọc và 12 tài khoản. `BD0001` đủ điều kiện mượn `BS0001`. `BD0002` đang mượn `BS0002`. `BD0003` hết hạn, `BD0004` có thẻ khóa, `BD0005` còn nợ 12.000 VNĐ và `BD0006` đang mượn 2/3 bản. Tài khoản `bandoc10@thuviendemo.test` để kiểm tra khóa đăng nhập.
 
 ## Bàn giao module mượn
 

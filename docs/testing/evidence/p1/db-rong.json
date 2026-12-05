@@ -1,0 +1,87 @@
+{
+  "reports": {
+    "sach-hot": {
+      "status": 200,
+      "json": {
+        "data": []
+      },
+      "sql": {
+        "data": []
+      },
+      "noToken": 401
+    },
+    "qua-han": {
+      "status": 200,
+      "json": {
+        "data": {
+          "tongPhieu": 0,
+          "soQuaHan": 0,
+          "tyLeQuaHan": 0,
+          "soDangMuon": 0,
+          "dsQuaHan": []
+        }
+      },
+      "sql": {
+        "data": {
+          "tongPhieu": 0,
+          "soQuaHan": 0,
+          "tyLeQuaHan": 0,
+          "soDangMuon": 0,
+          "dsQuaHan": []
+        }
+      },
+      "noToken": 401
+    },
+    "chua-muon": {
+      "status": 200,
+      "json": {
+        "data": [],
+        "meta": {
+          "page": 1,
+          "pageSize": 2,
+          "total": 0
+        }
+      },
+      "sql": {
+        "data": [],
+        "meta": {
+          "page": 1,
+          "pageSize": 2,
+          "total": 0
+        }
+      },
+      "noToken": 401
+    },
+    "tien-phat": {
+      "status": 200,
+      "json": {
+        "data": {
+          "tongPhat": 0,
+          "daThu": 0,
+          "chuaThu": 0,
+          "soPhat": 0,
+          "theoThang": []
+        }
+      },
+      "sql": {
+        "data": {
+          "tongPhat": 0,
+          "daThu": 0,
+          "chuaThu": 0,
+          "soPhat": 0,
+          "theoThang": []
+        }
+      },
+      "noToken": 401
+    }
+  },
+  "counts": {
+    "nhanDe": 0,
+    "banSach": 0,
+    "banDoc": 0,
+    "phanLoai": 0,
+    "banMoiHong": 0,
+    "theMoiHetHan": 0,
+    "theMoiKhoa": 0
+  }
+}
