@@ -9,7 +9,7 @@
     "db:seed": "node scripts/database.js seed",
     "db:seed:platform": "node scripts/database.js seed:platform",
     "db:seed:all": "node scripts/database.js seed:all",
-    "test": "node --test --test-concurrency=1 tests/integration/platform.test.js tests/integration/loans.test.js"
+    "test": "node --test --test-concurrency=1 tests/integration/platform.test.js tests/integration/loans.test.js tests/integration/circulation.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
