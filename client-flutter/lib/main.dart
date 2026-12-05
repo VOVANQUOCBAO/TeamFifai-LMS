@@ -122,15 +122,34 @@ class _LibraryAppState extends State<LibraryApp> with WidgetsBindingObserver {
       builder: (context, _) {
         // Replacing the Navigator removes every private route when the session ends.
         final user = widget.session.current?.nguoiDung.id;
-        return Navigator(
+        return _SessionNavigator(
           key: ValueKey(user ?? 'signed-out'),
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            builder: (_) => user == null
-                ? LoginScreen(session: widget.session)
-                : ReaderHome(session: widget.session),
-          ),
+          session: widget.session,
         );
       },
+    ),
+  );
+}
+
+class _SessionNavigator extends StatefulWidget {
+  final SessionController session;
+  const _SessionNavigator({super.key, required this.session});
+  @override
+  State<_SessionNavigator> createState() => _SessionNavigatorState();
+}
+
+class _SessionNavigatorState extends State<_SessionNavigator> {
+  final _navigator = GlobalKey<NavigatorState>();
+  @override
+  Widget build(BuildContext context) => NavigatorPopHandler<void>(
+    onPopWithResult: (_) => _navigator.currentState!.pop(),
+    child: Navigator(
+      key: _navigator,
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) => widget.session.current == null
+            ? LoginScreen(session: widget.session)
+            : ReaderHome(session: widget.session),
+      ),
     ),
   );
 }
