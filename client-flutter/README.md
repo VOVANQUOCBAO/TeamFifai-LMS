@@ -1,18 +1,20 @@
-# TeamFifai Library — Flutter Client, tuần 11
+# TeamFifai Library — Flutter Client tuần 13
 
-App dành cho BAN_DOC: đăng nhập, tra cứu sách, xem sách đang mượn.
-Mã nguồn thuộc P4; backend thuộc P1/P2. Tên app/package hiện dùng TeamFifai.
+Ứng dụng bạn đọc: đăng nhập, tra cứu, chi tiết sách, đang mượn/gia hạn, đặt trước/hủy/hoàn tác, nợ phạt và lịch sử. Drawer có thông tin tài khoản và đăng xuất.
 
-## Môi trường đã dùng
+## Trạng thái bàn giao ngày 05/12/2026
 
-- Flutter 3.47.5 stable, Dart 3.13.4, Windows.
-- Android wrapper do `flutter create --platforms=android` sinh, applicationId `com.teamfifai.teamfifai_client`.
-- `http` 1.6.0 và `shared_preferences` 2.5.6; giữ `pubspec.lock` trong Git.
-- Bộ dependency đã khóa yêu cầu Flutter >=3.44.0, Dart >=3.13.0. Nên dùng chính Flutter 3.47.5 để tái lập build; đề yêu cầu tối thiểu 3.35+, không bắt buộc dùng đúng 3.35.
+- Flutter analyze sạch; 31/31 test đạt (20 test cũ + 11 test mới).
+- APK debug mock và live đều build thành công. Luồng mock được chạy trên Android emulator API 37.2, x86_64.
+- Backend Render bị timeout ở health và đăng nhập trong lần kiểm tra ngày 05/12. Chưa nghiệm thu end-to-end API tuần 13 trên server.
+- `contracts/` hiện vẫn v1.0.0, chưa có tag v1.1.0. API mới triển khai theo tài liệu phân công tuần 13. Không sửa backend hoặc contracts.
+- [Bằng chứng kiểm thử](../docs/testing/evidence/p4/tuan13/README.md), [bàn giao P4](../docs/handoff/tuan13-p4.md).
 
 ## Chạy và build
 
-Chạy trong `client-flutter/`:
+Môi trường đã dùng: Flutter 3.47.5, Dart 3.13.4, Android compileSdk 37, AGP 9.1.1. Giữ pubspec.lock; cần Android SDK 37 và JDK tương thích Gradle wrapper. Package: `com.teamfifai.teamfifai_client`.
+
+Trong thư mục client-flutter:
 
 ```powershell
 flutter pub get
@@ -20,79 +22,51 @@ flutter analyze
 flutter test
 flutter run --dart-define=APP_MODE=mock
 flutter build apk --debug --dart-define=APP_MODE=mock
+# Sao chép build/app/outputs/flutter-apk/app-debug.apk trước lần build tiếp theo.
+flutter build apk --debug --dart-define=APP_MODE=live --dart-define=API_BASE_URL=https://teamfifai-lms-api.onrender.com/api/v1/
 ```
 
-APK: `build/app/outputs/flutter-apk/app-debug.apk`. Đây là APK debug demo tuần 11, chưa phải bản release ký để nộp cuối kỳ.
+APK debug đầu ra: `build/app/outputs/flutter-apk/app-debug.apk`. Hai chế độ cùng applicationId nên cài đè nhau. Mock có nhãn DEMO, dữ liệu nghiệp vụ thay đổi trong bộ nhớ và được reset khi khởi động lại tiến trình. Ngày giữ/gia hạn mẫu dịch theo thời điểm chạy để luôn có trường hợp hợp lệ. Live không tự chuyển sang dữ liệu mẫu khi lỗi.
 
-Chế độ live (thay URL ví dụ bằng backend thật):
+Tài khoản demo công khai từ assets/demo-ids.json: `bandoc@thuviendemo.test` / `DemoLib!4211`. Chỉ BAN_DOC được đăng nhập. Phiên lưu riêng theo chế độ và backend; 401 hoặc JWT hết hạn đưa về đăng nhập, đóng các route riêng tư và xóa lịch nhắc.
 
-```powershell
-flutter run --dart-define=APP_MODE=live --dart-define=API_BASE_URL=https://TEN-BACKEND.onrender.com/api/v1/
-flutter build apk --debug --dart-define=APP_MODE=live --dart-define=API_BASE_URL=https://TEN-BACKEND.onrender.com/api/v1/
-```
+## API và kiến trúc
 
-Chỉ nhận mock/live; mock là mặc định. Live yêu cầu HTTPS và hậu tố `/api/v1/`.
-Không sửa widget/model để đổi môi trường; không tự chuyển sang fixture khi live bị lỗi.
-Token lưu riêng theo chế độ và URL backend. Logout xóa phiên; hết JWT hoặc HTTP 401 đưa về đăng nhập.
-Sai mật khẩu đăng nhập hiển thị tại form, không coi là phiên đang hoạt động bị hết hạn.
+Widget → LibraryRepository → LiveLibraryRepository/MockLibraryRepository. ApiService nhận method tường minh GET/POST/PATCH/DELETE, bearer, timeout 90 giây, UTF-8 và response DELETE 204. JSON giữ tên camelCase, envelope data/meta/error; lỗi 409 hiển thị nguyên message của backend.
 
-## Tài khoản mock công khai
+| Method | Endpoint tương đối /api/v1/ | Công dụng |
+|---|---|---|
+| POST | auth/dang-nhap | Đăng nhập |
+| GET | sach | Tìm kiếm, phân trang |
+| GET | sach/{id} | Thông tin và từng bản sách/vị trí kệ |
+| POST | dat-truoc | Body sachId, tạo lượt đặt |
+| GET | dat-truoc/cua-toi | Hàng đợi, thời gian giữ |
+| DELETE | dat-truoc/{id} | Hủy lượt đặt |
+| GET | ban-doc/toi/dang-muon | Phiếu đang mượn |
+| PATCH | phieu-muon/{id}/gia-han | Body {}, gia hạn |
+| GET | ban-doc/toi/lich-su | Lịch sử đã trả |
+| GET | ban-doc/toi/phat | Phạt đã/chưa thu |
 
-- Email: `bandoc@thuviendemo.test`
-- Mật khẩu mẫu: `DemoLib!4211`
-- Thông tin này lấy từ `assets/demo-ids.json`, không phải bí mật/tài khoản thật.
-- Admin/thủ thư bị từ chối trong app Client. Mock chỉ có một tài khoản BAN_DOC đã được hợp đồng cấp; token khác không được xem phiếu.
-- Nhãn DEMO luôn xuất hiện ở chế độ mock.
+PagedList dùng ListView.builder, kéo tải lại, cuộn tải trang sau và nút Xem thêm, có loading/empty/error/retry. Chi tiết trả kết quả `reserved` qua Navigator để danh sách trước tự tải lại. Hủy có xác nhận; Hoàn tác 10 giây gọi POST mới, không khôi phục vị trí cũ. Tổng nợ cộng tất cả trang chưa thu; không tự tính biểu phí thay server. Hạn hiển thị theo Asia/Ho_Chi_Minh; quá hạn tính theo ngày lịch Việt Nam.
 
-## Hợp đồng được triển khai
+## Nhắc hạn Android
 
-Dùng gói `docs/planning/week-10-11/ThanhVien_4_Flutter.zip`, contracts v1.0.0 (cùng gói người dùng cung cấp).
-Fixtures và demo-ids được sao chép nguyên vẹn vào assets. Không sửa hợp đồng chung hoặc backend.
+Dùng flutter_local_notifications 23.0.4 và timezone 0.11.2; bật desugaring và receiver khôi phục lịch sau boot. Xin quyền POST_NOTIFICATIONS; nếu không hỗ trợ/bị từ chối, app vẫn có banner hạn trả. Đồng bộ khi đăng nhập, trở lại foreground, tải lại phiếu và sau gia hạn. Lịch cũ được thay thế; ID ổn định theo người dùng/phiếu/loại nhắc. Nhắc trước 2 ngày, đúng hạn và đầu ngày quá hạn; quá hạn đã qua được hiển thị một lần trong phiên lưu, tránh lặp mỗi lần refresh. Logout xóa lịch và trạng thái đã nhắc.
 
-| API | Yêu cầu |
-|---|---|
-| POST auth/dang-nhap | JSON `email`, `matKhau`; nhận `data.token`, `data.nguoiDung` |
-| GET sach | `tuKhoa`, `page`, `pageSize`; bearer token |
-| GET ban-doc/toi/dang-muon | `page`, `pageSize`; chỉ định danh qua token, không gửi banDocId |
+Dùng inexactAllowWhileIdle: Android có thể trì hoãn theo tiết kiệm pin. Chưa thử chờ nhiều ngày hoặc trên điện thoại vật lý. Đã xác minh notification quá hạn thực sự xuất hiện, ba lịch tương lai được lưu và logout đưa số lịch về 0. Mốc tương lai được unit-test, không thay đổi đồng hồ hệ thống để giả lập bằng chứng.
 
-Danh sách có `data` và `meta`; lỗi có `error.code/message`. Trang mặc định 20 phần tử, nút Xem thêm tải trang kế.
-`hanTra` theo hợp đồng tuần 11 là ISO 8601 UTC, hiển thị UTC+7. JSON giữ nguyên tên trường camelCase.
-HTTP 501 hiển thị “Chức năng chưa tích hợp”. Timeout 90 giây, lỗi mạng có thử lại.
+## Kịch bản demo
 
-**Lưu ý tích hợp:** `docs/contract-v1.md` và README cũ của repo là bản nháp tuần 9, có quy ước `hanTra` dạng ngày khác gói tuần 11. P2 cần dùng đúng contracts tuần 11 khi ghép. Nhánh này lấy từ main `d8a57de`, vì repo chưa có tag contract-v1.0.0; không tự tạo tag hợp đồng thay P1.
+1. Mock: đăng nhập, mở Dế Mèn → xem ảnh dự phòng/bản sách/kệ → Đặt trước → Xác nhận.
+2. Tab Đặt trước: xem hàng đợi, sách đang giữ và đếm ngược. Hủy Dế Mèn → Hoàn tác trong 10 giây, thấy lượt mới.
+3. Đang mượn: phiếu Dế Mèn quá hạn; phiếu Tôi thấy hoa vàng có Gia hạn. Xác nhận → hạn tăng 7 ngày, hiện Đã gia hạn 1/1.
+4. Drawer → Phạt và lịch sử: tổng chưa thu 9.000 đ, khoản đã thu không cộng; chuyển tab lịch sử.
+5. Đăng xuất: không còn lịch nhắc, không quay lại dữ liệu riêng tư bằng Back.
+6. Để chạy live, dùng lệnh build ở trên và backend đã deploy các endpoint tuần 13. Probe chỉ đọc: `dart run tool/probe_live.dart` (không in token).
 
-## Cấu trúc code để trình bày khi bảo vệ
+## Việc còn chờ tích hợp
 
-1. `core/config/app_config.dart`: đọc tham số build, kiểm tra URL, khóa lưu phiên.
-2. `data/models/library_models.dart`: chuyển JSON thành User/Book/Loan/PageResult; xử lý nullable.
-3. `core/network/api_service.dart`: HTTP, bearer token, UTF-8, timeout và lỗi.
-4. `data/repositories/`: interface chung; mock đọc assets; remote gọi 3 endpoint.
-5. `core/session/session_controller.dart`: đăng nhập, kiểm vai trò, lưu/khôi phục token, hết phiên/logout. Đọc exp chỉ để UX; backend vẫn phải xác minh JWT thật.
-6. `features/*/screens/`: form đăng nhập, tìm sách, đang mượn.
-7. `shared/widgets/paged_list.dart`: loading/rỗng/lỗi/thử lại, phân trang, loại bỏ kết quả bất đồng bộ cũ.
-8. `main.dart`: chọn repository, khởi tạo phiên, Navigator và NavigationBar; bỏ các màn hình riêng khi logout.
-
-Luồng dữ liệu: widget → repository → HTTP hoặc fixture → model → widget.
-Không gọi HTTP trực tiếp trong widget và không gọi lại API mỗi lần build.
-
-## Kiểm thử và giới hạn
-
-- `test/unit/repository_test.dart`: JSON nullable/UTC, request và mã lỗi, timeout, phiên, vai trò, token khác.
-- `test/widget_test.dart`: đăng nhập, validator, tìm kiếm không có kết quả, đang mượn, logout.
-- `test/widgets/error_states_test.dart`: 401/403/501, retry, empty/loading, phân trang và kết quả sau dispose; màn hình 390×844.
-- Kết quả thực tế và SHA bàn giao ở `../handoff/member4.md`.
-- Chưa có URL backend thật nên chưa xác nhận login/sách/đang mượn live hoặc luồng Android tạo phiếu → Flutter tải lại.
-- Chưa thử trên điện thoại Android vật lý. Mock không chứng minh API thật.
-- Chưa triển khai chức năng cuối kỳ: đăng ký, chi tiết/vị trí kệ, lọc phân loại, đặt trước, gia hạn, lịch sử, tiền phạt, thông báo.
-- APK demo dùng debug signing. Bản release cuối kỳ cần cấu hình khóa ký riêng; không commit khóa.
-
-## Checklist demo
-
-1. Đăng nhập sai → hiện lỗi; email không hợp lệ → validator chặn gửi.
-2. Đăng nhập tài khoản mock → thấy DEMO và Dế Mèn phiêu lưu ký.
-3. Tìm Tô Hoài → có sách; tìm chuỗi không tồn tại → danh sách trống.
-4. Chọn Đang mượn → BS0001, hạn 29/11/2026 10:00 Việt Nam; kéo xuống/tải lại.
-5. Logout → trở lại đăng nhập; không còn dữ liệu phiếu trên màn hình.
-6. Khi có backend: build live, đăng nhập đúng BAN_DOC, thử mất mạng/401/403/501 và mượn xuyên hai app.
-
-AI hỗ trợ triển khai và kiểm thử. Người đóng góp cần đọc, chạy và giải thích từng phần trước bảo vệ; commit được ghi đúng tác giả cá nhân, không đổi ngày hay tạo commit rỗng.
+- P2 cung cấp contracts v1.1.0 và backend hoạt động để kiểm tra schema thực, các lỗi 409, tính độc lập giữa hai bạn đọc và toàn bộ kịch bản chung.
+- API đăng nhập hiện không trả mã thẻ/lớp/hạn thẻ: màn tài khoản báo chưa có dữ liệu. Không có endpoint đổi mật khẩu đã thống nhất nên chưa hiển thị chức năng này.
+- Mock chỉ có một bạn đọc và không lưu mutation qua lần khởi động app; dùng live để nghiệm thu dữ liệu thật.
+- APK debug chưa phải release ký phát hành.
