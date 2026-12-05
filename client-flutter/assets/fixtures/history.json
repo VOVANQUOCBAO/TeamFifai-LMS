@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": "60000000-0000-4000-8000-000000000020",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "banSachId": "50000000-0000-4000-8000-000000000001",
+      "nhanDe": "Dế Mèn phiêu lưu ký",
+      "maCaBiet": "BS0001",
+      "muonLuc": "2026-11-01T03:00:00Z",
+      "hanTra": "2026-11-15T03:00:00Z",
+      "trangThai": "DA_TRA",
+      "traLuc": "2026-11-19T03:00:00Z",
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 4,
+      "tienPhat": 9000
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000021",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "banSachId": "50000000-0000-4000-8000-000000000001",
+      "nhanDe": "Tôi thấy hoa vàng trên cỏ xanh",
+      "maCaBiet": "BS0001",
+      "muonLuc": "2026-11-01T03:00:00Z",
+      "hanTra": "2026-11-15T03:00:00Z",
+      "trangThai": "DA_TRA",
+      "traLuc": "2026-11-14T03:00:00Z",
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 0,
+      "tienPhat": 0
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000022",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "banSachId": "50000000-0000-4000-8000-000000000001",
+      "nhanDe": "Đất rừng phương Nam",
+      "maCaBiet": "BS0001",
+      "muonLuc": "2026-11-01T03:00:00Z",
+      "hanTra": "2026-11-15T03:00:00Z",
+      "trangThai": "DA_TRA",
+      "traLuc": "2026-11-14T03:00:00Z",
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 0,
+      "tienPhat": 0
+    }
+  ]
+}

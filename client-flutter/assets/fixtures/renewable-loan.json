@@ -1,0 +1,16 @@
+{
+  "data": {
+    "id": "60000000-0000-4000-8000-000000000013",
+    "banDocId": "20000000-0000-4000-8000-000000000001",
+    "banSachId": "50000000-0000-4000-8000-000000000022",
+    "nhanDe": "Tôi thấy hoa vàng trên cỏ xanh",
+    "maCaBiet": "BS0202",
+    "muonLuc": "2026-11-24T03:00:00Z",
+    "hanTra": "2026-12-08T03:00:00Z",
+    "trangThai": "DANG_MUON",
+    "traLuc": null,
+    "soLanGiaHan": 0,
+    "soNgayQuaHan": 0,
+    "tienPhat": 0
+  }
+}

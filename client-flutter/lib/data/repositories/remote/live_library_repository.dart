@@ -4,6 +4,60 @@ import '../../models/library_models.dart';
 import '../library_repository.dart';
 
 class LiveLibraryRepository implements LibraryRepository {
+  Map<String, String> _page(int page) => {'page': '$page', 'pageSize': '20'};
+  @override
+  Future<BookDetail> bookDetail(String token, String sachId) => _parse(
+    api.request('sach/${Uri.encodeComponent(sachId)}', token: token),
+    (j) => BookDetail.fromJson(j['data'] as Json),
+  );
+  @override
+  Future<Reservation> reserve(String token, String sachId) => _parse(
+    api.request(
+      'dat-truoc',
+      method: 'POST',
+      token: token,
+      body: {'sachId': sachId},
+    ),
+    (j) => Reservation.fromJson(j['data'] as Json),
+  );
+  @override
+  Future<PageResult<Reservation>> myReservations(
+    String token, {
+    int page = 1,
+  }) => _parse(
+    api.request('dat-truoc/cua-toi', token: token, query: _page(page)),
+    (j) => PageResult.fromJson(j, Reservation.fromJson),
+  );
+  @override
+  Future<void> cancelReservation(String token, String id) async {
+    await api.request(
+      'dat-truoc/${Uri.encodeComponent(id)}',
+      method: 'DELETE',
+      token: token,
+      body: {},
+    );
+  }
+
+  @override
+  Future<Loan> renewLoan(String token, String id) => _parse(
+    api.request(
+      'phieu-muon/${Uri.encodeComponent(id)}/gia-han',
+      method: 'PATCH',
+      token: token,
+      body: {},
+    ),
+    (j) => Loan.fromJson(j['data'] as Json),
+  );
+  @override
+  Future<PageResult<Loan>> myHistory(String token, {int page = 1}) => _parse(
+    api.request('ban-doc/toi/lich-su', token: token, query: _page(page)),
+    (j) => PageResult.fromJson(j, Loan.fromJson),
+  );
+  @override
+  Future<PageResult<Fine>> myFines(String token, {int page = 1}) => _parse(
+    api.request('ban-doc/toi/phat', token: token, query: _page(page)),
+    (j) => PageResult.fromJson(j, Fine.fromJson),
+  );
   final ApiService api;
   LiveLibraryRepository(this.api);
   Future<T> _parse<T>(Future<Json> request, T Function(Json) parse) async {
@@ -25,7 +79,11 @@ class LiveLibraryRepository implements LibraryRepository {
 
   @override
   Future<LoginResult> login(String email, String password) => _parse(
-    api.request('auth/dang-nhap', body: {'email': email, 'matKhau': password}),
+    api.request(
+      'auth/dang-nhap',
+      method: 'POST',
+      body: {'email': email, 'matKhau': password},
+    ),
     (j) => LoginResult.fromJson(j['data'] as Json),
   );
   @override
