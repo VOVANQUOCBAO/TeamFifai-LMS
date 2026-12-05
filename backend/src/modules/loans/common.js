@@ -18,7 +18,7 @@ const overdueDays = (until, due) => `greatest(0, (${until} AT TIME ZONE ${VN})::
 
 /** Cột của một phiếu mượn; cần alias p (phieu_muon), b (ban_sach), s (sach), r (ban_doc), f (phat). */
 const LOAN_COLUMNS = `
-  p.id, p.ban_doc_id AS "banDocId", p.ban_sach_id AS "banSachId",
+  p.id, p.ban_doc_id AS "banDocId", p.ban_sach_id AS "banSachId", b.sach_id AS "sachId",
   s.nhan_de AS "nhanDe", b.ma_ca_biet AS "maCaBiet",
   ${isoUtc('p.muon_luc')} AS "muonLuc", ${isoUtc('p.han_tra')} AS "hanTra",
   ${isoUtc('p.tra_luc')} AS "traLuc", p.so_lan_gia_han AS "soLanGiaHan",

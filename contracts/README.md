@@ -6,7 +6,7 @@ Giữ nguyên bộ này trên cả ba nhánh. Đọc OpenAPI để viết DTO/re
 
 Chỉ THÊM, không đổi nghĩa trường cũ; app viết theo 1.0.0 vẫn đọc được phản hồi 1.1.0 nếu bỏ qua trường lạ.
 
-- `Loan` thêm `traLuc`, `soLanGiaHan`, `soNgayQuaHan`, `tienPhat`. Thủ thư nhận `StaffLoan` (thêm `maThe`, `hoTen`, `viTriKe`).
+- `Loan` thêm `sachId`, `traLuc`, `soLanGiaHan`, `soNgayQuaHan`, `tienPhat`. Thủ thư nhận `StaffLoan` (thêm `maThe`, `hoTen`, `viTriKe`).
 - 16 đường dẫn mới: danh sách/trả/gia hạn phiếu, lịch sử và phạt của tôi, đặt trước (đặt, của tôi, hàng đợi, hủy, phát sách), phạt (danh sách, thu), job 48 giờ, 4 báo cáo và upload ảnh bìa của người 1.
 - 12 mã lỗi mới (xem `ErrorResponse` và `fixtures/error-*.json`). Bỏ 501 khỏi route đã tích hợp.
 - `policies.json`: số lần gia hạn, số ngày cộng thêm, giờ giữ chỗ, biểu phạt bậc thang, quy tắc tính ngày quá hạn, thứ tự hàng đợi.

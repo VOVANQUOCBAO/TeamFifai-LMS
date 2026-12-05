@@ -1483,6 +1483,7 @@ components:
       - id
       - banDocId
       - banSachId
+      - sachId
       - nhanDe
       - maCaBiet
       - muonLuc
@@ -1496,6 +1497,7 @@ components:
         id: *id002
         banDocId: *id002
         banSachId: *id002
+        sachId: *id002
         nhanDe: &id020
           type: string
         maCaBiet: &id021
@@ -1645,6 +1647,7 @@ components:
       - id
       - banDocId
       - banSachId
+      - sachId
       - nhanDe
       - maCaBiet
       - muonLuc
@@ -1661,6 +1664,7 @@ components:
         id: *id002
         banDocId: *id002
         banSachId: *id002
+        sachId: *id002
         nhanDe: *id020
         maCaBiet: *id021
         muonLuc: *id019

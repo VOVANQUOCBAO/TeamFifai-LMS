@@ -1,12 +1,13 @@
 {
   "data": {
-    "id": "31f7f73b-28f6-44ea-8fa9-4e8a5a39fbbb",
+    "id": "ddc3736f-61fc-4d06-9013-2e4c775c6b69",
     "banDocId": "20000000-0000-4000-8000-000000000001",
     "banSachId": "5a000000-0000-4000-8000-000000000316",
+    "sachId": "3a000000-0000-4000-8000-000000000296",
     "nhanDe": "Tra cứu di sản — Nhập môn",
     "maCaBiet": "BS0316",
-    "muonLuc": "2026-12-05T12:43:19Z",
-    "hanTra": "2026-12-26T12:43:19Z",
+    "muonLuc": "2026-12-05T12:51:04Z",
+    "hanTra": "2026-12-26T12:51:04Z",
     "traLuc": null,
     "soLanGiaHan": 1,
     "soNgayQuaHan": 0,
