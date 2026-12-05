@@ -116,8 +116,11 @@ test('catalog paginates, filters, preserves nulls and counts only available good
   const books = api + '/sach';
   const list = await request(books, auth);
   assert.equal(list.status, 200);
+  // Tuần 13: seed gốc 20 nhan đề + seed nền tảng 280 nhan đề (Người 1). Trang đầu vẫn là 20 nhan đề gốc.
   assert.equal(list.body.data.length, 20);
-  assert.deepEqual(list.body.meta, { page: 1, pageSize: 20, total: 20 });
+  assert.deepEqual({ ...list.body.meta, total: undefined }, { page: 1, pageSize: 20, total: undefined });
+  assert.ok(list.body.meta.total >= 300, `meta.total = ${list.body.meta.total}`);
+  assert.ok(list.body.data.every((item) => item.id.startsWith('30000000-')));
   const { banSach, ...book } = bookDetail.data;
   const params = new URLSearchParams({ tuKhoa: 'Tô Hoài', phanLoai: ids.categoryId, pageSize: '1' });
   assert.deepEqual(await request(`${books}?${params}`, auth), {
@@ -141,7 +144,8 @@ test('staff sees seeded reader states, open loans and unpaid fines', async () =>
   const path = api + '/ban-doc';
   const { status, body } = await request(path, { token: tokens.THU_THU });
   assert.equal(status, 200);
-  assert.deepEqual(body.meta, { page: 1, pageSize: 20, total: 10 });
+  assert.deepEqual({ ...body.meta, total: undefined }, { page: 1, pageSize: 20, total: undefined });
+  assert.ok(body.meta.total >= 200, `meta.total = ${body.meta.total}`); // 10 gốc + 190 nền tảng
   const [first, second, expired, locked, owes, nearLimit] = body.data;
   assert.equal(first.id, ids.readerId);
   assert.equal(first.nguoiDungId, ids.readerUserId);
@@ -156,7 +160,7 @@ test('staff sees seeded reader states, open loans and unpaid fines', async () =>
   assert.ok(expired.hanThe < today);
   assert.equal(locked.trangThai, 'KHOA');
   assert.equal(second.soDangMuon, 1);
-  assert.equal(owes.tienPhatConNo, 12000);
+  assert.equal(owes.tienPhatConNo, 9000); // 4 ngày bậc thang = 3×2.000 + 1×3.000
   assert.equal(nearLimit.soDangMuon, nearLimit.gioiHanMuon - 1);
   const filtered = await request(path + '?tuKhoa=BD0001&pageSize=1', { token: tokens.ADMIN });
   assert.deepEqual(filtered.body, { data: [first], meta: { page: 1, pageSize: 1, total: 1 } });
@@ -176,10 +180,13 @@ test('database has demo counts and bcrypt hashes, and rejects duplicate open loa
   const { rows: [counts] } = await pool.query(`
     SELECT (SELECT count(*)::int FROM ban_sach) AS copies,
            (SELECT count(*)::int FROM nguoi_dung WHERE mat_khau_hash ~ '^\\$2[aby]\\$') AS hashes,
+           (SELECT count(*)::int FROM nguoi_dung) AS users,
            (SELECT count(*)::int FROM phieu_muon WHERE id = $1 AND ban_doc_id = $2
              AND ban_sach_id = $3) AS existing_loan
   `, [ids.existingLoanId, ids.secondReaderId, ids.borrowedCopyId]);
-  assert.deepEqual(counts, { copies: 40, hashes: 12, existing_loan: 1 });
+  assert.equal(counts.existing_loan, 1);
+  assert.ok(counts.copies >= 700, `copies = ${counts.copies}`);
+  assert.equal(counts.hashes, counts.users); // mọi tài khoản đều có hash bcrypt
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
