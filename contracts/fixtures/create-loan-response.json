@@ -7,6 +7,10 @@
     "maCaBiet": "BS0001",
     "muonLuc": "2026-11-15T03:00:00Z",
     "hanTra": "2026-11-29T03:00:00Z",
+    "traLuc": null,
+    "soLanGiaHan": 0,
+    "soNgayQuaHan": 0,
+    "tienPhat": 0,
     "trangThai": "DANG_MUON"
   }
 }

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TEP_QUA_LON",
+    "message": "Ảnh bìa không được vượt quá 2 MB."
+  }
+}

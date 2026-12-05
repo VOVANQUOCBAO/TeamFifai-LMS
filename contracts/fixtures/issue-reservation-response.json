@@ -1,0 +1,35 @@
+{
+  "data": {
+    "phieuMuon": {
+      "id": "31f7f73b-28f6-44ea-8fa9-4e8a5a39fbbb",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "banSachId": "5a000000-0000-4000-8000-000000000316",
+      "nhanDe": "Tra cứu di sản — Nhập môn",
+      "maCaBiet": "BS0316",
+      "muonLuc": "2026-12-05T12:43:19Z",
+      "hanTra": "2026-12-19T12:43:19Z",
+      "traLuc": null,
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 0,
+      "trangThai": "DANG_MUON",
+      "tienPhat": 0
+    },
+    "datTruoc": {
+      "id": "1ff597dc-77cc-4949-bd2f-1310f4387cfb",
+      "sachId": "3a000000-0000-4000-8000-000000000296",
+      "nhanDe": "Tra cứu di sản — Nhập môn",
+      "tacGia": "Vũ Tuấn Kiệt",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "maThe": "BD0001",
+      "hoTen": "Bạn đọc Demo",
+      "thuTu": 0,
+      "trangThai": "DA_NHAN",
+      "datLuc": "2026-12-05T12:43:19Z",
+      "giuDenLuc": "2026-12-07T12:43:19Z",
+      "banSachId": "5a000000-0000-4000-8000-000000000316",
+      "maCaBiet": "BS0316",
+      "viTriKe": "K12-03",
+      "coTheHuy": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "contractVersion": "1.0.0",
-  "scope": "week11",
+  "contractVersion": "1.1.0",
+  "scope": "week13",
   "apiPrefix": "/api/v1",
   "appModes": [
     "mock",
@@ -30,15 +30,63 @@
     "DANG_MUON",
     "DA_TRA"
   ],
+  "loanFilter": [
+    "DANG_MUON",
+    "DA_TRA",
+    "QUA_HAN"
+  ],
+  "reservationStatus": [
+    "DANG_CHO",
+    "DANG_GIU",
+    "DA_NHAN",
+    "HET_HAN",
+    "DA_HUY"
+  ],
+  "activeReservationStatus": [
+    "DANG_CHO",
+    "DANG_GIU"
+  ],
   "timestampTransport": "UTC ISO 8601",
   "displayTimezone": "Asia/Ho_Chi_Minh",
   "loanDurationHours": 336,
   "defaultBorrowLimit": 3,
   "tokenLifetimeHours": 24,
+  "maxRenewals": 1,
+  "renewExtraDays": 7,
+  "holdHours": 48,
+  "maxActiveReservationsPerTitle": 1,
+  "reservationOrder": "datLuc tăng dần, cùng mốc thì id tăng dần (FIFO theo nhan đề)",
+  "overdueDayRule": "max(0, ngày lịch Việt Nam của traLuc (hoặc hôm nay) − ngày lịch Việt Nam của hanTra)",
+  "fineTiers": [
+    {
+      "tu": 1,
+      "den": 3,
+      "tienMoiNgay": 2000
+    },
+    {
+      "tu": 4,
+      "den": 10,
+      "tienMoiNgay": 3000
+    },
+    {
+      "tu": 11,
+      "den": null,
+      "tienMoiNgay": 5000
+    }
+  ],
+  "fineExamples": {
+    "1": 2000,
+    "3": 6000,
+    "4": 9000,
+    "10": 27000,
+    "11": 32000,
+    "12": 37000
+  },
+  "jobHeader": "x-job-secret",
   "pagination": {
     "page": 1,
     "pageSize": 20,
     "maxPageSize": 100
   },
-  "note": "Hạn mượn, giới hạn mẫu, thời hạn token là quy ước của nhóm, không phải con số bắt buộc trong PDF."
+  "note": "Hạn mượn, giới hạn mẫu, gia hạn, giữ chỗ và biểu phạt là quy ước của nhóm, không phải con số bắt buộc trong PDF. Phạt tính lũy tiến: mỗi ngày quá hạn lấy đơn giá của bậc chứa ngày đó."
 }
