@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/errors/app_error.dart';
 import '../../core/session/session_controller.dart';
 import '../../data/models/library_models.dart';
@@ -16,17 +17,34 @@ class PagedList<T> extends StatefulWidget {
     required this.session,
   });
   @override
-  State<PagedList<T>> createState() => _PagedListState<T>();
+  State<PagedList<T>> createState() => PagedListState<T>();
 }
 
-class _PagedListState<T> extends State<PagedList<T>> {
+class PagedListState<T> extends State<PagedList<T>> {
+  final _scroll = ScrollController();
+  Future<void> refresh() => _load(reset: true);
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   final List<T> _items = [];
   bool _loading = true, _more = false;
   int _page = 0, _generation = 0;
   String? _error;
+  bool _failedReset = true;
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 160 &&
+          !_loading &&
+          _more &&
+          _error == null) {
+        _load();
+      }
+    });
     _load(reset: true);
   }
 
@@ -35,6 +53,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
     final token = widget.session.current?.token;
     setState(() {
       _loading = true;
+      _failedReset = reset;
       _error = null;
     });
     try {
@@ -76,6 +95,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: () => _load(reset: true),
     child: ListView.builder(
+      controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       itemCount: _items.length + 1,
@@ -97,7 +117,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
                 Text(_error!, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: () => _load(reset: _items.isEmpty),
+                  onPressed: () => _load(reset: _failedReset),
                   child: const Text('Thử lại'),
                 ),
               ],

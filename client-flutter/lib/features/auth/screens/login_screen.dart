@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/errors/app_error.dart';
 import '../../../core/session/session_controller.dart';
 
@@ -88,9 +89,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: Icon(Icons.mail_outline),
                   ),
                   validator: (v) =>
-                      RegExp(
-                        r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                      ).hasMatch(v?.trim() ?? '')
+                      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                          .hasMatch(v?.trim() ?? '')
                       ? null
                       : 'Nhập email hợp lệ.',
                 ),

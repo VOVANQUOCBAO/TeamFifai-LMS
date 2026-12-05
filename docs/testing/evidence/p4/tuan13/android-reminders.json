@@ -1,0 +1,26 @@
+{
+  "mode": "mock",
+  "stage": "after renewal",
+  "pendingCount": 3,
+  "events": [
+    {
+      "id": 491225896,
+      "title": "Sắp đến hạn trả: Tôi thấy hoa vàng trên cỏ xanh",
+      "scheduledDateTime": "2026-12-13T12:30:24",
+      "timeZoneName": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "id": 508003515,
+      "title": "Hôm nay là hạn trả: Tôi thấy hoa vàng trên cỏ xanh",
+      "scheduledDateTime": "2026-12-15T12:30:24",
+      "timeZoneName": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "id": 524781134,
+      "title": "Đã quá hạn trả: Tôi thấy hoa vàng trên cỏ xanh",
+      "scheduledDateTime": "2026-12-16T00:00:00",
+      "timeZoneName": "Asia/Ho_Chi_Minh"
+    }
+  ],
+  "pendingCountAfterLogout": 0
+}

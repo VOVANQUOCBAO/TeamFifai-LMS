@@ -1,0 +1,19 @@
+{
+  "checkedAtUtc": "2026-12-05T05:31:01.280969Z",
+  "baseUrl": "https://teamfifai-lms-api.onrender.com/api/v1/",
+  "mutationsPerformed": false,
+  "checks": [
+    {
+      "check": "health",
+      "result": "FAIL",
+      "status": null,
+      "error": "TimeoutException"
+    },
+    {
+      "check": "login BAN_DOC",
+      "result": "FAIL",
+      "status": null,
+      "error": "TIMEOUT"
+    }
+  ]
+}

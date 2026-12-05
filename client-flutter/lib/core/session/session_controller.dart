@@ -1,10 +1,13 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../data/models/library_models.dart';
 import '../../data/repositories/library_repository.dart';
 import '../config/app_config.dart';
 import '../errors/app_error.dart';
+import '../../features/notifications/services/loan_reminders.dart';
 
 class SessionController extends ChangeNotifier {
   final SharedPreferences prefs;
@@ -12,17 +15,44 @@ class SessionController extends ChangeNotifier {
   final LibraryRepository repository;
   LoginResult? current;
   String? notice;
-  SessionController(this.prefs, this.config, this.repository);
+  final LoanReminders? reminders;
+  String? get reminderNotice => reminders?.notice;
+  SessionController(this.prefs, this.config, this.repository, {this.reminders});
+  Future<void> refreshReminders() async {
+    final active = current;
+    if (active == null || reminders == null) return;
+    try {
+      final loans = <Loan>[];
+      var page = 1;
+      while (true) {
+        final result = await repository.myLoans(active.token, page: page);
+        if (current != active) return;
+        loans.addAll(result.data);
+        if (!result.hasMore) break;
+        if (result.data.isEmpty) throw StateError('Invalid pagination');
+        page++;
+      }
+      if (current == active) {
+        await reminders!.synchronize(
+          '${config.sessionKey}/${active.nguoiDung.id}',
+          loans,
+        );
+      }
+    } on AppError catch (e) {
+      if (current == active && e.isExpired) await logout(expired: true);
+    } catch (_) {
+      /* Existing device schedule stays intact when the network is down. */
+    }
+  }
+
   bool _expired(String token) {
     if (config.isMock) return false;
     try {
       final parts = token.split('.');
       if (parts.length != 3) return true;
-      final payload =
-          jsonDecode(
-                utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-              )
-              as Json;
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      ) as Json;
       return (payload['exp'] as num) * 1000 <=
           DateTime.now().millisecondsSinceEpoch;
     } catch (_) {
@@ -82,6 +112,7 @@ class SessionController extends ChangeNotifier {
         ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
         : null;
     notifyListeners();
+    await reminders?.clear();
   }
 
   Future<void> checkExpiry() async {
