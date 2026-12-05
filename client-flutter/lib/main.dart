@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'core/config/app_config.dart';
 import 'core/network/api_service.dart';
 import 'core/session/session_controller.dart';
@@ -10,6 +12,9 @@ import 'data/repositories/remote/live_library_repository.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/catalog/screens/books_screen.dart';
 import 'features/loans/screens/loans_screen.dart';
+import 'features/reservations/screens/reservations_screen.dart';
+import 'features/history/screens/fines_history_screen.dart';
+import 'features/notifications/services/loan_reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,12 +23,17 @@ Future<void> main() async {
     final repository = config.isMock
         ? MockLibraryRepository()
         : LiveLibraryRepository(ApiService(config.baseUrl, http.Client()));
+    final prefs = await SharedPreferences.getInstance();
+    final reminders = LoanReminders(AndroidReminderGateway(), prefs);
+    await reminders.initialize();
     final session = SessionController(
-      await SharedPreferences.getInstance(),
+      prefs,
       config,
       repository,
+      reminders: reminders,
     );
     await session.restore();
+    if (session.current == null) await reminders.clear();
     runApp(LibraryApp(session: session));
   } catch (_) {
     runApp(
@@ -52,10 +62,21 @@ class LibraryApp extends StatefulWidget {
 
 class _LibraryAppState extends State<LibraryApp> with WidgetsBindingObserver {
   Timer? _expiryTimer;
+  String? _lastToken;
+  void _sessionChanged() {
+    final token = widget.session.current?.token;
+    if (token != _lastToken) {
+      _lastToken = token;
+      unawaited(widget.session.refreshReminders());
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.session.addListener(_sessionChanged);
+    _sessionChanged();
     _expiryTimer = Timer.periodic(
       const Duration(seconds: 30),
       (_) => widget.session.checkExpiry(),
@@ -64,13 +85,17 @@ class _LibraryAppState extends State<LibraryApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) widget.session.checkExpiry();
+    if (state == AppLifecycleState.resumed) {
+      widget.session.checkExpiry();
+      unawaited(widget.session.refreshReminders());
+    }
   }
 
   @override
   void dispose() {
     _expiryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    widget.session.removeListener(_sessionChanged);
     super.dispose();
   }
 
@@ -120,6 +145,45 @@ class ReaderHome extends StatefulWidget {
 class _ReaderHomeState extends State<ReaderHome> {
   int _selected = 0;
   bool _loggingOut = false;
+  void _history() {
+    Navigator.pop(context);
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FinesHistoryScreen(session: widget.session),
+      ),
+    );
+  }
+
+  void _profile() {
+    Navigator.pop(context);
+    final user = widget.session.current!.nguoiDung;
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('Thông tin tài khoản')),
+          body: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              const Icon(Icons.account_circle_outlined, size: 64),
+              const SizedBox(height: 16),
+              Text(
+                user.hoTen,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const Text('Vai trò: Bạn đọc'),
+              const SizedBox(height: 20),
+              const Text(
+                'Mã thẻ, lớp và hạn thẻ chưa được API hiện tại cung cấp. Vui lòng liên hệ thủ thư để kiểm tra.',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     try {
@@ -137,6 +201,50 @@ class _ReaderHomeState extends State<ReaderHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    drawer: Drawer(
+      child: SafeArea(
+        child: ListView(
+          children: [
+            DrawerHeader(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.local_library_outlined, size: 40),
+                  const SizedBox(height: 16),
+                  Text(widget.session.current?.nguoiDung.hoTen ?? ''),
+                  const Text('TeamFifai Library'),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.receipt_long),
+              title: const Text('Phạt và lịch sử'),
+              onTap: _history,
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('Thông tin tài khoản'),
+              onTap: _profile,
+            ),
+            if (widget.session.config.isMock)
+              const ListTile(
+                leading: Icon(Icons.science_outlined),
+                title: Text('Phiên bản demo'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Đăng xuất'),
+              onTap: _loggingOut
+                  ? null
+                  : () {
+                      Navigator.pop(context);
+                      _logout();
+                    },
+            ),
+          ],
+        ),
+      ),
+    ),
     appBar: AppBar(
       title: const Text('TeamFifai Library'),
       actions: [
@@ -149,9 +257,11 @@ class _ReaderHomeState extends State<ReaderHome> {
       ],
     ),
     body: SafeArea(
-      child: _selected == 0
-          ? BooksScreen(session: widget.session)
-          : LoansScreen(session: widget.session),
+      child: switch (_selected) {
+        0 => BooksScreen(session: widget.session),
+        1 => LoansScreen(session: widget.session),
+        _ => ReservationsScreen(session: widget.session),
+      },
     ),
     bottomNavigationBar: NavigationBar(
       selectedIndex: _selected,
@@ -166,6 +276,11 @@ class _ReaderHomeState extends State<ReaderHome> {
           icon: Icon(Icons.bookmark_outline),
           selectedIcon: Icon(Icons.bookmark),
           label: 'Đang mượn',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.hourglass_empty),
+          selectedIcon: Icon(Icons.hourglass_full),
+          label: 'Đặt trước',
         ),
       ],
     ),
