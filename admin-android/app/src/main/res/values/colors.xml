@@ -7,5 +7,10 @@
     <color name="ok_text">#1E6B34</color>
     <color name="error_bg">#FCE8E6</color>
     <color name="error_text">#A50E0E</color>
+    <color name="info_bg">#E8F0FE</color>
+    <color name="info_text">#1A4BA0</color>
+    <color name="neutral_bg">#EEF1F5</color>
     <color name="muted">#5F6B7A</color>
+    <color name="chart_bar">#2B5BBE</color>
+    <color name="chart_track">#E3E8F0</color>
 </resources>

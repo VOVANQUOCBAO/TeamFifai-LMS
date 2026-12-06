@@ -18,14 +18,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.teamfifai.libraryadmin.R;
-import com.teamfifai.libraryadmin.config.AppConfig;
 import com.teamfifai.libraryadmin.ui.common.StaffActivity;
-import com.teamfifai.libraryadmin.ui.dashboard.DashboardActivity;
 import com.teamfifai.libraryadmin.ui.loans.CreateLoanActivity;
 
 /** Màn hình 2: danh sách sách (RecyclerView), tìm kiếm, số bản rảnh; chọn nhan đề để cho mượn. */
 public class BooksActivity extends StaffActivity {
-    private static final int MENU_DEMO = 1;
     private static final int MENU_LOGOUT = 2;
 
     private BooksViewModel viewModel;
@@ -47,6 +44,7 @@ public class BooksActivity extends StaffActivity {
         setTitle(R.string.books_title);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setSubtitle(session.getHoTen() + " · " + session.getVaiTro());
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
         edtSearch = findViewById(R.id.edtSearch);
@@ -128,7 +126,6 @@ public class BooksActivity extends StaffActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        if (AppConfig.isMock()) menu.add(Menu.NONE, MENU_DEMO, 0, R.string.demo_modules);
         menu.add(Menu.NONE, MENU_LOGOUT, 1, R.string.logout);
         return true;
     }
@@ -139,8 +136,8 @@ public class BooksActivity extends StaffActivity {
             logout();
             return true;
         }
-        if (item.getItemId() == MENU_DEMO) {
-            startActivity(new Intent(this, DashboardActivity.class));
+        if (item.getItemId() == android.R.id.home) {
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -31,12 +31,18 @@
             android:exported="false"
             android:parentActivityName=".ui.catalog.books.BooksActivity" />
 
-        <!-- Prototype giao diện các module mốc sau (dữ liệu demo); chỉ mở từ menu ở chế độ mock. -->
+        <!-- Trang chủ sau đăng nhập: chức năng theo vai trò -->
         <activity android:name=".ui.dashboard.DashboardActivity" android:exported="false" />
-        <activity android:name=".ui.catalog.categories.CategoriesActivity" android:exported="false" />
-        <activity android:name=".ui.readers.ReadersActivity" android:exported="false" />
+
+        <!-- Tuần 13, gọi API thật: Màn 4 Phiếu mượn, Màn 5 Nhận trả, Màn 6 Hàng đợi, Màn 7 Thu phạt, Màn 8 Báo cáo -->
         <activity android:name=".ui.loans.LoansActivity" android:exported="false" />
+        <activity android:name=".ui.loans.ReturnActivity" android:exported="false" />
+        <activity android:name=".ui.reservations.ReservationsActivity" android:exported="false" />
         <activity android:name=".ui.fines.FinesActivity" android:exported="false" />
         <activity android:name=".ui.reports.ReportsActivity" android:exported="false" />
+
+        <!-- Màn mẫu dữ liệu cục bộ (chỉ ADMIN thấy, ghi rõ "mẫu"); không gọi backend -->
+        <activity android:name=".ui.catalog.categories.CategoriesActivity" android:exported="false" />
+        <activity android:name=".ui.readers.ReadersActivity" android:exported="false" />
     </application>
 </manifest>
