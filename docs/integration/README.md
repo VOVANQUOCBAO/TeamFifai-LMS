@@ -1,5 +1,7 @@
 # Tích hợp tuần 11 — Người 2
 
+> Tuần 13: xem [tuan-13.md](tuan-13.md).
+
 Nhánh `member2/integration`, tạo từ `main` @ `afd7c3f` (tag `contract-v1.0.0`). Ngày 21/11/2026.
 
 ## 1. Mã đã nhận và ghép

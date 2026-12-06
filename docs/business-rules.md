@@ -11,15 +11,17 @@ P2 tổng hợp; P1 kiểm dữ liệu; P3/P4 kiểm luồng sử dụng. Trạn
 - Gia hạn bị chặn khi có người đặt trước.
 - Nhắc trước hạn 2 ngày và nhắc quá hạn.
 
-## Phương án trong DOCX cần nhóm xác nhận
+## Phương án trong DOCX và giá trị đã chốt
+
+Giá trị đã chốt nằm trong [`contracts/policies.json`](../contracts/policies.json) v1.1.0; backend và hai app đọc cùng các số này. Ngày quá hạn tính theo **ngày lịch Việt Nam**: `max(0, ngày VN của traLuc (hoặc hôm nay) − ngày VN của hanTra)` (DEC-006). Ví dụ 12 ngày quá hạn = 3 × 2.000 + 7 × 3.000 + 2 × 5.000 = 37.000đ. Giữ chỗ 48 giờ (`holdHours`).
 
 | Nội dung | Phương án ban đầu | Trạng thái |
 |---|---|---|
-| Hạn mượn | 14 ngày | Chờ chốt |
-| Giới hạn | 5 bản, có thể cấu hình trên thẻ | Chờ chốt |
-| Gia hạn | Một lần, thêm 7 ngày vào hạn hiện tại | Chờ chốt |
+| Hạn mượn | 14 ngày | Đã chốt: 336 giờ (`loanDurationHours`) |
+| Giới hạn | 5 bản, có thể cấu hình trên thẻ | Đã chốt: mặc định 3 bản/thẻ (`defaultBorrowLimit`), cấu hình trên thẻ |
+| Gia hạn | Một lần, thêm 7 ngày vào hạn hiện tại | Đã chốt (`maxRenewals` 1, `renewExtraDays` 7) |
 | Hủy/hoàn tác | Chỉ lượt CHO, 10 giây, khôi phục cuối hàng | Chờ chốt |
-| Phạt cộng dồn | Ngày 1–3: 1.000đ/ngày; 4–7: 2.000đ; từ 8: 5.000đ | Chờ chốt |
+| Phạt cộng dồn | Ngày 1–3: 1.000đ/ngày; 4–7: 2.000đ; từ 8: 5.000đ | Đã chốt khác: ngày 1–3: 2.000đ/ngày; 4–10: 3.000đ; từ 11: 5.000đ, lũy tiến theo ngày (`fineTiers`, DEC-005) |
 | Nhắc hạn | 08:00 giờ Việt Nam | Chờ chốt |
 
 ## Câu hỏi trước khi code
