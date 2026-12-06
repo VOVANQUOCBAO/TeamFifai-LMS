@@ -29,6 +29,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      x-owner: member2
+      description: Chỉ báo tiến trình còn sống, không gọi PostgreSQL. Render dùng làm
+        healthCheckPath; người kiểm tra mở /health để thấy cả DB.
+      responses:
+        '200':
+          description: Tiến trình backend đang chạy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - ok
   /api/v1/auth/dang-nhap:
     post:
       operationId: login

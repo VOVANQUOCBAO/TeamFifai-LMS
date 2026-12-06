@@ -61,7 +61,7 @@
     "fixtures/return-loan-request.json": "b1e8e8a90b14257f01ed2e0a47b5ba1ecfd6c4462b1957fcc165d4a8df478631",
     "fixtures/return-loan-response.json": "ad707c06c4956857d0bdafd766221001742b3a89e2e571e58980b132bfecfbc7",
     "fixtures/upload-cover-response.json": "fb49c266b79c8d675d95ce133a940c40eaef23650ccea117df819e5e42923a6a",
-    "openapi.yaml": "5970e6ffd2c5fa1909685a235a6f072a430ccddbbcbd62c121607d74f28216e5",
+    "openapi.yaml": "f2746c387fb37afa0e47d7959b308588054eeaf72a6aecd95939f15106bbddce",
     "policies.json": "3f229f452e6a9d73ae06a5d0db80eb9e790a740790f6da6f19f7841599ca8b43",
     "README.md": "c60b0a2e624ae6dd523b45d7cbde93371b8adb0ee07341e0374f0c26030914e0",
     "validate_fixtures.py": "75c1d6eeae7d3c995d0f4c33d22db95f6de3ff7b22b317a3eea96410720694ff",

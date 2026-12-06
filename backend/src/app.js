@@ -6,6 +6,12 @@ const app = express();
 app.disable('x-powered-by');
 app.set('query parser', 'simple');
 
+// Render dùng /health/live để biết tiến trình còn sống; /health kiểm tra cả PostgreSQL.
+// Tách ra để khi DB tạm dừng, server vẫn nhận request và trả lỗi rõ ràng thay vì treo.
+app.get('/health/live', (req, res) => {
+  res.json({ data: { status: 'ok' } });
+});
+
 app.get('/health', asyncHandler(async (req, res) => {
   await pool.query('SELECT 1');
   res.json({ data: { status: 'ok', database: 'ok' } });

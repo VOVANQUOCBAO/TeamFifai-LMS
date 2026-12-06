@@ -69,6 +69,10 @@ test('health checks a real PostgreSQL connection', async () => {
   assert.deepEqual(await request('/health'), { status: 200, body: health });
 });
 
+test('liveness check answers without touching PostgreSQL', async () => {
+  assert.deepEqual(await request('/health/live'), { status: 200, body: { data: { status: 'ok' } } });
+});
+
 test('login returns the contract fields and a 24-hour JWT for every demo role', async () => {
   for (const { email, matKhau, vaiTro, userId } of demoAccounts) {
     const actual = await login({ email: ' ' + email.toUpperCase() + ' ', matKhau });
