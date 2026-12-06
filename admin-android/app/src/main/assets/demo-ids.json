@@ -34,5 +34,12 @@
       "banDocId": "20000000-0000-4000-8000-000000000001"
     }
   ],
+  "week13": {
+    "demoBookId": "3a000000-0000-4000-8000-000000000296",
+    "demoOverdueLoanId": "7a000000-0000-4000-8000-000000000001",
+    "demoOverdueCopyId": "5a000000-0000-4000-8000-000000000316",
+    "demoOverdueReaderId": "6a000000-0000-4000-8000-000000000016",
+    "script": "BD0001 đặt trước demoBookId (hết bản) → thủ thư trả demoOverdueLoanId (quá hạn 12 ngày = 37.000đ) → bản giữ 48 giờ cho BD0001 → thủ thư phát sách → BD0001 gia hạn → thủ thư thu phạt BD0016."
+  },
   "note": "Tài khoản chỉ dùng cho DB demo. MOCK_TOKEN trong fixture không phải JWT hợp lệ."
 }

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "DAT_TRUOC_HET_HAN",
+    "message": "Lượt giữ sách đã quá 48 giờ và đã hết hạn."
+  }
+}

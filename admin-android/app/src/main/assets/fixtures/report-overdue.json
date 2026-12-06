@@ -1,0 +1,37 @@
+{
+  "data": {
+    "tongPhieu": 407,
+    "soQuaHan": 108,
+    "tyLeQuaHan": 0.2654,
+    "soDangMuon": 74,
+    "dsQuaHan": [
+      {
+        "phieuMuonId": "7a000000-0000-4000-8000-000000000070",
+        "nhanDe": "Tư duy phản biện — Đọc và khám phá",
+        "maThe": "BD0095",
+        "hoTen": "Hoàng Tuấn Kiệt",
+        "hanTra": "2026-11-10T07:20:00Z",
+        "soNgayQuaHan": 25,
+        "tienPhatDuKien": 102000
+      },
+      {
+        "phieuMuonId": "7a000000-0000-4000-8000-000000000308",
+        "nhanDe": "Khí hậu học — Câu hỏi thường gặp",
+        "maThe": "BD0029",
+        "hoTen": "Đỗ Thu Hà",
+        "hanTra": "2026-10-13T08:50:00Z",
+        "soNgayQuaHan": 20,
+        "tienPhatDuKien": 77000
+      },
+      {
+        "phieuMuonId": "7a000000-0000-4000-8000-000000000344",
+        "nhanDe": "Lịch sử Thăng Long — Câu hỏi thường gặp",
+        "maThe": "BD0043",
+        "hoTen": "Lê Bảo Ngọc",
+        "hanTra": "2026-10-20T09:40:00Z",
+        "soNgayQuaHan": 20,
+        "tienPhatDuKien": 77000
+      }
+    ]
+  }
+}

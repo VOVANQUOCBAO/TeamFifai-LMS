@@ -10,17 +10,25 @@ import com.teamfifai.libraryadmin.data.dto.BookDto;
 import com.teamfifai.libraryadmin.data.dto.CreateLoanRequestDto;
 import com.teamfifai.libraryadmin.data.dto.DataResponse;
 import com.teamfifai.libraryadmin.data.dto.ErrorResponseDto;
+import com.teamfifai.libraryadmin.data.dto.FineDto;
+import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
 import com.teamfifai.libraryadmin.data.dto.LoanDto;
 import com.teamfifai.libraryadmin.data.dto.LoginDataDto;
 import com.teamfifai.libraryadmin.data.dto.LoginRequestDto;
 import com.teamfifai.libraryadmin.data.dto.PageResponse;
 import com.teamfifai.libraryadmin.data.dto.ReaderDto;
+import com.teamfifai.libraryadmin.data.dto.ReportDtos;
+import com.teamfifai.libraryadmin.data.dto.ReservationDto;
+import com.teamfifai.libraryadmin.data.dto.ReturnResultDto;
 import com.teamfifai.libraryadmin.data.repository.AppError;
 import com.teamfifai.libraryadmin.data.repository.LibraryRepository;
 import com.teamfifai.libraryadmin.session.SessionManager;
 import com.teamfifai.libraryadmin.util.Constants;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -33,6 +41,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 /** Gọi backend thật. Lỗi được trả nguyên lý do; không bao giờ rơi về dữ liệu giả. */
 public class LiveLibraryRepository implements LibraryRepository {
+    /** Body {} cho lệnh ghi không có dữ liệu (contracts · EmptyRequest). */
+    private static final Map<String, String> EMPTY = Collections.emptyMap();
+
     private final LibraryApi api;
     private final Gson gson = new Gson();
 
@@ -82,6 +93,70 @@ public class LiveLibraryRepository implements LibraryRepository {
     @Override
     public void createLoan(String banDocId, String banSachId, Callback<LoanDto> callback) {
         api.createLoan(new CreateLoanRequestDto(banDocId, banSachId)).enqueue(data(callback));
+    }
+
+    @Override
+    public void listLoans(String trangThai, String tuKhoa, int page, int pageSize,
+                          Callback<PageResponse<LoanDto>> callback) {
+        api.listLoans(blankToNull(trangThai), blankToNull(tuKhoa), page, pageSize).enqueue(page(callback));
+    }
+
+    @Override
+    public void returnLoan(String phieuMuonId, String tinhTrang, Callback<ReturnResultDto> callback) {
+        Map<String, String> body = tinhTrang == null ? EMPTY : Collections.singletonMap("tinhTrang", tinhTrang);
+        api.returnLoan(phieuMuonId, body).enqueue(data(callback));
+    }
+
+    @Override
+    public void renewLoan(String phieuMuonId, Callback<LoanDto> callback) {
+        api.renewLoan(phieuMuonId, EMPTY).enqueue(data(callback));
+    }
+
+    @Override
+    public void listReservations(String sachId, String tuKhoa, int page, int pageSize,
+                                 Callback<PageResponse<ReservationDto>> callback) {
+        api.listReservations(blankToNull(sachId), blankToNull(tuKhoa), page, pageSize).enqueue(page(callback));
+    }
+
+    @Override
+    public void issueReservation(String datTruocId, Callback<IssueResultDto> callback) {
+        api.issueReservation(datTruocId, EMPTY).enqueue(data(callback));
+    }
+
+    @Override
+    public void cancelReservation(String datTruocId, Callback<ReservationDto> callback) {
+        api.cancelReservation(datTruocId, EMPTY).enqueue(data(callback));
+    }
+
+    @Override
+    public void listFines(Boolean daThu, String tuKhoa, int page, int pageSize,
+                          Callback<PageResponse<FineDto>> callback) {
+        api.listFines(daThu, blankToNull(tuKhoa), page, pageSize).enqueue(page(callback));
+    }
+
+    @Override
+    public void collectFine(String phatId, Callback<FineDto> callback) {
+        api.collectFine(phatId, EMPTY).enqueue(data(callback));
+    }
+
+    @Override
+    public void reportHotBooks(String tu, String den, int gioiHan, Callback<List<ReportDtos.HotBook>> callback) {
+        api.reportHotBooks(tu, den, gioiHan).enqueue(data(callback));
+    }
+
+    @Override
+    public void reportOverdue(String tu, String den, Callback<ReportDtos.Overdue> callback) {
+        api.reportOverdue(tu, den).enqueue(data(callback));
+    }
+
+    @Override
+    public void reportUnborrowed(int page, int pageSize, Callback<PageResponse<ReportDtos.Unborrowed>> callback) {
+        api.reportUnborrowed(page, pageSize).enqueue(page(callback));
+    }
+
+    @Override
+    public void reportFines(String tu, String den, Callback<ReportDtos.Fines> callback) {
+        api.reportFines(tu, den).enqueue(data(callback));
     }
 
     private static String blankToNull(String value) {

@@ -1,0 +1,26 @@
+{
+  "data": {
+    "tongPhat": 1547000,
+    "daThu": 1095000,
+    "chuaThu": 452000,
+    "soPhat": 93,
+    "theoThang": [
+      {
+        "thang": "2026-09",
+        "soTien": 53000
+      },
+      {
+        "thang": "2026-10",
+        "soTien": 480000
+      },
+      {
+        "thang": "2026-11",
+        "soTien": 860000
+      },
+      {
+        "thang": "2026-12",
+        "soTien": 154000
+      }
+    ]
+  }
+}
