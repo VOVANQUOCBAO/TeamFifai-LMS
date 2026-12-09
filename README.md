@@ -4,7 +4,7 @@ Hệ thống quản lý thư viện trường học cho đồ án INT4211: Andro
 
 **API đang chạy:** https://teamfifai-lms-api.onrender.com/health · base URL app `https://teamfifai-lms-api.onrender.com/api/v1/`
 
-**Trạng thái tuần 11 (nhánh `member2/integration`):** backend có 6 API thật (đăng nhập, sách, chi tiết sách, bạn đọc, cho mượn, sách đang mượn) + `/health`; Android 3 màn hình và Flutter 3 màn hình gọi API thật qua chế độ `live`. Kết quả kiểm thử, việc còn lại và cách deploy Render + Supabase: [docs/integration/README.md](docs/integration/README.md). Tài khoản demo (mật khẩu `DemoLib!4211`): `admin@thuviendemo.test`, `thuthu@thuviendemo.test`, `bandoc@thuviendemo.test`.
+**Trạng thái tuần 13 (nhánh `member2/integration`):** backend đủ API lưu thông (trả sách, phạt bậc thang, gia hạn, đặt trước và giữ 48 giờ, thu phạt, 4 báo cáo, job); Android có trang chủ theo vai trò ADMIN/THỦ THƯ và các màn Phiếu mượn, Nhận trả, Hàng đợi, Thu phạt, Báo cáo; Flutter có đặt trước, gia hạn, phạt, lịch sử. Kết quả kiểm thử và luồng demo: [docs/integration/tuan-13.md](docs/integration/tuan-13.md). Deploy và cách xử lý khi Supabase tạm dừng: [docs/deployment/README.md](docs/deployment/README.md). Tuần 11: [docs/integration/README.md](docs/integration/README.md). Tài khoản demo (mật khẩu `DemoLib!4211`): `admin@thuviendemo.test`, `thuthu@thuviendemo.test`, `bandoc@thuviendemo.test`.
 
 ## Bắt đầu từ đâu
 

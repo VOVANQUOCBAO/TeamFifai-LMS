@@ -1,7 +1,9 @@
 package com.teamfifai.libraryadmin.ui.loans;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +26,7 @@ import com.teamfifai.libraryadmin.data.dto.LoanDto;
 import com.teamfifai.libraryadmin.data.dto.ReaderDto;
 import com.teamfifai.libraryadmin.data.repository.AppError;
 import com.teamfifai.libraryadmin.ui.common.StaffActivity;
+import com.teamfifai.libraryadmin.ui.reservations.ReservationsActivity;
 import com.teamfifai.libraryadmin.util.Formatters;
 
 import java.util.ArrayList;
@@ -36,6 +39,7 @@ import java.util.List;
 public class CreateLoanActivity extends StaffActivity {
     public static final String EXTRA_SACH_ID = "sachId";
     public static final String EXTRA_NHAN_DE = "nhanDe";
+    private static final int MENU_QUEUE = 1;
 
     private CreateLoanViewModel viewModel;
     private TextView txtBookTitle;
@@ -142,9 +146,23 @@ public class CreateLoanActivity extends StaffActivity {
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.add(Menu.NONE, MENU_QUEUE, 0, R.string.view_queue);
+        return true;
+    }
+
+    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             finish();
+            return true;
+        }
+        if (item.getItemId() == MENU_QUEUE) {
+            // Hàng đợi của nhan đề này (Màn 6): phát sách cho lượt đang giữ thay vì cho mượn thường.
+            Intent intent = new Intent(this, ReservationsActivity.class);
+            intent.putExtra(ReservationsActivity.EXTRA_SACH_ID, getIntent().getStringExtra(EXTRA_SACH_ID));
+            intent.putExtra(ReservationsActivity.EXTRA_NHAN_DE, getIntent().getStringExtra(EXTRA_NHAN_DE));
+            startActivity(intent);
             return true;
         }
         return super.onOptionsItemSelected(item);

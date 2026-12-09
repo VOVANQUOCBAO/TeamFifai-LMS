@@ -1,0 +1,63 @@
+{
+  "data": [
+    {
+      "id": "7a000000-0000-4000-8000-000000000070",
+      "banDocId": "6a000000-0000-4000-8000-000000000095",
+      "banSachId": "5a000000-0000-4000-8000-000000000125",
+      "sachId": "3a000000-0000-4000-8000-000000000105",
+      "nhanDe": "Tư duy phản biện — Đọc và khám phá",
+      "maCaBiet": "BS0125",
+      "muonLuc": "2026-10-27T07:20:00Z",
+      "hanTra": "2026-11-10T07:20:00Z",
+      "traLuc": null,
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 25,
+      "trangThai": "DANG_MUON",
+      "tienPhat": 102000,
+      "maThe": "BD0095",
+      "hoTen": "Hoàng Tuấn Kiệt",
+      "viTriKe": "K1-08"
+    },
+    {
+      "id": "7a000000-0000-4000-8000-000000000069",
+      "banDocId": "6a000000-0000-4000-8000-000000000087",
+      "banSachId": "5a000000-0000-4000-8000-000000000122",
+      "sachId": "3a000000-0000-4000-8000-000000000102",
+      "nhanDe": "Tư duy phản biện — Góc nhìn mới",
+      "maCaBiet": "BS0122",
+      "muonLuc": "2026-11-03T02:50:00Z",
+      "hanTra": "2026-11-17T02:50:00Z",
+      "traLuc": null,
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 18,
+      "trangThai": "DANG_MUON",
+      "tienPhat": 67000,
+      "maThe": "BD0087",
+      "hoTen": "Đặng Thanh Mai",
+      "viTriKe": "K10-07"
+    },
+    {
+      "id": "7a000000-0000-4000-8000-000000000068",
+      "banDocId": "6a000000-0000-4000-8000-000000000083",
+      "banSachId": "5a000000-0000-4000-8000-000000000119",
+      "sachId": "3a000000-0000-4000-8000-000000000099",
+      "nhanDe": "Quản lý thời gian — Câu hỏi thường gặp",
+      "maCaBiet": "BS0119",
+      "muonLuc": "2026-11-07T09:10:00Z",
+      "hanTra": "2026-11-21T09:10:00Z",
+      "traLuc": null,
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 14,
+      "trangThai": "DANG_MUON",
+      "tienPhat": 47000,
+      "maThe": "BD0083",
+      "hoTen": "Lê Thanh Mai",
+      "viTriKe": "K7-07"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "pageSize": 3,
+    "total": 16
+  }
+}

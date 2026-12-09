@@ -1,0 +1,405 @@
+{
+  "reports": {
+    "sach-hot": {
+      "status": 200,
+      "json": {
+        "data": [
+          {
+            "sachId": "30000000-0000-4000-8000-000000000002",
+            "nhanDe": "Đất rừng phương Nam",
+            "tacGia": "Đoàn Giỏi",
+            "soLuotMuon": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000003",
+            "nhanDe": "Quê nội",
+            "tacGia": "Võ Quảng",
+            "soLuotMuon": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000001",
+            "nhanDe": "Dế Mèn phiêu lưu ký",
+            "tacGia": "Tô Hoài",
+            "soLuotMuon": 1
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000004",
+            "nhanDe": "Tuổi thơ dữ dội",
+            "tacGia": "Phùng Quán",
+            "soLuotMuon": 1
+          }
+        ]
+      },
+      "sql": {
+        "data": [
+          {
+            "sachId": "30000000-0000-4000-8000-000000000002",
+            "nhanDe": "Đất rừng phương Nam",
+            "tacGia": "Đoàn Giỏi",
+            "soLuotMuon": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000003",
+            "nhanDe": "Quê nội",
+            "tacGia": "Võ Quảng",
+            "soLuotMuon": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000001",
+            "nhanDe": "Dế Mèn phiêu lưu ký",
+            "tacGia": "Tô Hoài",
+            "soLuotMuon": 1
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000004",
+            "nhanDe": "Tuổi thơ dữ dội",
+            "tacGia": "Phùng Quán",
+            "soLuotMuon": 1
+          }
+        ]
+      },
+      "noToken": 401,
+      "reader": 403,
+      "admin": 200
+    },
+    "qua-han": {
+      "status": 200,
+      "json": {
+        "data": {
+          "tongPhieu": 6,
+          "soQuaHan": 3,
+          "tyLeQuaHan": 0.5,
+          "soDangMuon": 4,
+          "dsQuaHan": [
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000003",
+              "nhanDe": "Đất rừng phương Nam",
+              "maThe": "BD0005",
+              "hoTen": "Bạn đọc Demo 5",
+              "hanTra": "2026-11-28T15:02:31.335Z",
+              "soNgayQuaHan": 4,
+              "tienPhatDuKien": 9000
+            },
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000007",
+              "nhanDe": "Đất rừng phương Nam",
+              "maThe": "BD0005",
+              "hoTen": "Bạn đọc Demo 5",
+              "hanTra": "2026-11-28T15:02:31.335Z",
+              "soNgayQuaHan": 4,
+              "tienPhatDuKien": 9000
+            },
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000006",
+              "nhanDe": "Tuổi thơ dữ dội",
+              "maThe": "BD0007",
+              "hoTen": "Bạn đọc Demo 7",
+              "hanTra": "2026-12-03T15:02:31.335Z",
+              "soNgayQuaHan": 1,
+              "tienPhatDuKien": 2000
+            }
+          ]
+        }
+      },
+      "sql": {
+        "data": {
+          "tongPhieu": 6,
+          "soQuaHan": 3,
+          "tyLeQuaHan": 0.5,
+          "soDangMuon": 4,
+          "dsQuaHan": [
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000003",
+              "nhanDe": "Đất rừng phương Nam",
+              "maThe": "BD0005",
+              "hoTen": "Bạn đọc Demo 5",
+              "hanTra": "2026-11-28T15:02:31.335Z",
+              "soNgayQuaHan": 4,
+              "tienPhatDuKien": 9000
+            },
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000007",
+              "nhanDe": "Đất rừng phương Nam",
+              "maThe": "BD0005",
+              "hoTen": "Bạn đọc Demo 5",
+              "hanTra": "2026-11-28T15:02:31.335Z",
+              "soNgayQuaHan": 4,
+              "tienPhatDuKien": 9000
+            },
+            {
+              "phieuMuonId": "60000000-0000-4000-8000-000000000006",
+              "nhanDe": "Tuổi thơ dữ dội",
+              "maThe": "BD0007",
+              "hoTen": "Bạn đọc Demo 7",
+              "hanTra": "2026-12-03T15:02:31.335Z",
+              "soNgayQuaHan": 1,
+              "tienPhatDuKien": 2000
+            }
+          ]
+        }
+      },
+      "noToken": 401,
+      "reader": 403,
+      "admin": 200
+    },
+    "chua-muon": {
+      "status": 200,
+      "json": {
+        "data": [
+          {
+            "sachId": "30000000-0000-4000-8000-000000000005",
+            "nhanDe": "Hoàng tử bé",
+            "tacGia": "Antoine de Saint-Exupéry",
+            "soBan": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000006",
+            "nhanDe": "Những tấm lòng cao cả",
+            "tacGia": "Edmondo De Amicis",
+            "soBan": 2
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "pageSize": 2,
+          "total": 296
+        }
+      },
+      "sql": {
+        "data": [
+          {
+            "sachId": "30000000-0000-4000-8000-000000000005",
+            "nhanDe": "Hoàng tử bé",
+            "tacGia": "Antoine de Saint-Exupéry",
+            "soBan": 2
+          },
+          {
+            "sachId": "30000000-0000-4000-8000-000000000006",
+            "nhanDe": "Những tấm lòng cao cả",
+            "tacGia": "Edmondo De Amicis",
+            "soBan": 2
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "pageSize": 2,
+          "total": 296
+        }
+      },
+      "noToken": 401,
+      "reader": 403,
+      "admin": 200
+    },
+    "tien-phat": {
+      "status": 200,
+      "json": {
+        "data": {
+          "tongPhat": 24000,
+          "daThu": 12000,
+          "chuaThu": 12000,
+          "soPhat": 2,
+          "theoThang": [
+            {
+              "thang": "2026-12",
+              "soTien": 24000
+            }
+          ]
+        }
+      },
+      "sql": {
+        "data": {
+          "tongPhat": 24000,
+          "daThu": 12000,
+          "chuaThu": 12000,
+          "soPhat": 2,
+          "theoThang": [
+            {
+              "thang": "2026-12",
+              "soTien": 24000
+            }
+          ]
+        }
+      },
+      "noToken": 401,
+      "reader": 403,
+      "admin": 200
+    }
+  },
+  "counts": {
+    "nhanDe": 300,
+    "banSach": 700,
+    "banDoc": 200,
+    "phanLoai": 8,
+    "banMoiHong": 14,
+    "theMoiHetHan": 19,
+    "theMoiKhoa": 5
+  },
+  "catalog": {
+    "pageSize": 100,
+    "total": 300,
+    "rowsPerPage": [
+      100,
+      100,
+      100,
+      0
+    ]
+  },
+  "reportValidation": {
+    "invertedDates": 400,
+    "nonCalendarDate": 400,
+    "invalidLimit": 400,
+    "pageBeyondTotal": 200,
+    "fineForDays": {
+      "0": 0,
+      "3": 6000,
+      "4": 9000,
+      "10": 27000,
+      "11": 32000,
+      "12": 37000
+    },
+    "validInclusiveRange": 200
+  },
+  "defaultCoverSql": {
+    "first": 40,
+    "repeat": 0,
+    "rolledBack": true
+  },
+  "upload": {
+    "noToken": {
+      "status": 401,
+      "json": {
+        "error": {
+          "code": "TOKEN_KHONG_HOP_LE",
+          "message": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+        }
+      }
+    },
+    "reader": {
+      "status": 403,
+      "json": {
+        "error": {
+          "code": "KHONG_CO_QUYEN",
+          "message": "Bạn không có quyền thực hiện thao tác này."
+        }
+      }
+    },
+    "textFile": {
+      "status": 400,
+      "json": {
+        "error": {
+          "code": "TEP_KHONG_HOP_LE",
+          "message": "Vui lòng chọn một ảnh JPEG, PNG hoặc WebP."
+        }
+      }
+    },
+    "forgedMime": {
+      "status": 400,
+      "json": {
+        "error": {
+          "code": "TEP_KHONG_HOP_LE",
+          "message": "Vui lòng chọn một ảnh JPEG, PNG hoặc WebP."
+        }
+      }
+    },
+    "threeMiB": {
+      "status": 413,
+      "json": {
+        "error": {
+          "code": "TEP_QUA_LON",
+          "message": "Ảnh bìa không được vượt quá 2 MB."
+        }
+      }
+    },
+    "unknownBook": {
+      "status": 404,
+      "json": {
+        "error": {
+          "code": "KHONG_TIM_THAY",
+          "message": "Không tìm thấy sách."
+        }
+      }
+    },
+    "wrongField": {
+      "status": 400,
+      "json": {
+        "error": {
+          "code": "TEP_KHONG_HOP_LE",
+          "message": "Vui lòng chọn một ảnh JPEG, PNG hoặc WebP."
+        }
+      }
+    },
+    "upstreamFailed": {
+      "status": 502,
+      "json": {
+        "error": {
+          "code": "LUU_TRU_KHONG_SAN_SANG",
+          "message": "Không thể tải ảnh bìa lên. Vui lòng thử lại."
+        }
+      }
+    },
+    "staffQuery": {
+      "status": 200,
+      "json": {
+        "data": {
+          "sachId": "3a000000-0000-4000-8000-000000000021",
+          "anhBia": "https://storage.example.test/storage/v1/object/public/anh-bia/3a000000-0000-4000-8000-000000000021.png"
+        }
+      }
+    },
+    "adminFormExact2MiB": {
+      "status": 200,
+      "json": {
+        "data": {
+          "sachId": "3a000000-0000-4000-8000-000000000021",
+          "anhBia": "https://storage.example.test/storage/v1/object/public/anh-bia/3a000000-0000-4000-8000-000000000021.png"
+        }
+      }
+    },
+    "jpeg": {
+      "status": 200,
+      "json": {
+        "data": {
+          "sachId": "3a000000-0000-4000-8000-000000000021",
+          "anhBia": "https://storage.example.test/storage/v1/object/public/anh-bia/3a000000-0000-4000-8000-000000000021.jpg"
+        }
+      }
+    },
+    "webp": {
+      "status": 200,
+      "json": {
+        "data": {
+          "sachId": "3a000000-0000-4000-8000-000000000021",
+          "anhBia": "https://storage.example.test/storage/v1/object/public/anh-bia/3a000000-0000-4000-8000-000000000021.webp"
+        }
+      }
+    },
+    "invalidUuid": {
+      "status": 400,
+      "json": {
+        "error": {
+          "code": "DU_LIEU_KHONG_HOP_LE",
+          "message": "Vui lòng kiểm tra dữ liệu đã nhập."
+        }
+      }
+    }
+  },
+  "uploadDetail": {
+    "anhBia": "https://storage.example.test/storage/v1/object/public/anh-bia/3a000000-0000-4000-8000-000000000021.png",
+    "publicDownload": 200,
+    "usedStorageStandIn": true
+  },
+  "workflowStandIn": [
+    {
+      "exit": 0,
+      "stdout": "GET /health → HTTP 200"
+    },
+    {
+      "exit": 0,
+      "stdout": "POST /api/v1/internal/jobs/thu-vien → HTTP 200"
+    },
+    {
+      "exit": 1,
+      "stdout": "POST /api/v1/internal/jobs/thu-vien → HTTP 401"
+    }
+  ]
+}

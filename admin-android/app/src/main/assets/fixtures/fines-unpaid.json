@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "id": "a920ae3f-74dd-43d8-b6a2-9cb0f21e370a",
+      "phieuMuonId": "7a000000-0000-4000-8000-000000000001",
+      "banDocId": "6a000000-0000-4000-8000-000000000016",
+      "maThe": "BD0016",
+      "hoTen": "Vũ Minh Anh",
+      "nhanDe": "Tra cứu di sản — Nhập môn",
+      "maCaBiet": "BS0316",
+      "soNgayQuaHan": 12,
+      "soTien": 37000,
+      "daThu": false,
+      "thuLuc": null,
+      "hanTra": "2026-11-23T01:40:00Z",
+      "traLuc": "2026-12-05T12:51:04Z"
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000001",
+      "phieuMuonId": "60000000-0000-4000-8000-000000000003",
+      "banDocId": "20000000-0000-4000-8000-000000000005",
+      "maThe": "BD0005",
+      "hoTen": "Bạn đọc Demo 5",
+      "nhanDe": "Đất rừng phương Nam",
+      "maCaBiet": "BS0003",
+      "soNgayQuaHan": 4,
+      "soTien": 9000,
+      "daThu": false,
+      "thuLuc": null,
+      "hanTra": "2026-11-29T12:50:53Z",
+      "traLuc": "2026-12-03T12:50:53Z"
+    },
+    {
+      "id": "8a000000-0000-4000-8000-000000000040",
+      "phieuMuonId": "7a000000-0000-4000-8000-000000000215",
+      "banDocId": "6a000000-0000-4000-8000-000000000190",
+      "maThe": "BD0190",
+      "hoTen": "Hồ Nhật Vy",
+      "nhanDe": "Chuyện kể dưới trăng — Nhập môn",
+      "maCaBiet": "BS0246",
+      "soNgayQuaHan": 3,
+      "soTien": 6000,
+      "daThu": false,
+      "thuLuc": null,
+      "hanTra": "2026-11-29T01:00:00Z",
+      "traLuc": "2026-12-02T04:10:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "pageSize": 3,
+    "total": 30
+  }
+}

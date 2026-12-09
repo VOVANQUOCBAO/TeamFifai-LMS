@@ -1,0 +1,153 @@
+{
+  "data": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "nhanDe": "Dế Mèn phiêu lưu ký",
+      "tacGia": "Tô Hoài",
+      "phanLoaiId": "40000000-0000-4000-8000-000000000001",
+      "nxb": "NXB Kim Đồng",
+      "namXb": 2024,
+      "isbn": null,
+      "anhBia": null,
+      "soBanRanh": 0,
+      "banSach": [
+        {
+          "id": "50000000-0000-4000-8000-000000000011",
+          "sachId": "30000000-0000-4000-8000-000000000001",
+          "maCaBiet": "BS0101",
+          "viTriKe": "Kệ A1 · Tầng 1",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000012",
+          "sachId": "30000000-0000-4000-8000-000000000001",
+          "maCaBiet": "BS0102",
+          "viTriKe": "Kệ A1 · Tầng 2",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000013",
+          "sachId": "30000000-0000-4000-8000-000000000001",
+          "maCaBiet": "BS0103",
+          "viTriKe": "Kệ A1 · Tầng 3",
+          "tinhTrang": "HONG",
+          "trangThai": "HONG"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "nhanDe": "Tôi thấy hoa vàng trên cỏ xanh",
+      "tacGia": "Nguyễn Nhật Ánh",
+      "phanLoaiId": "40000000-0000-4000-8000-000000000001",
+      "nxb": "NXB Kim Đồng",
+      "namXb": 2024,
+      "isbn": null,
+      "anhBia": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300",
+      "soBanRanh": 1,
+      "banSach": [
+        {
+          "id": "50000000-0000-4000-8000-000000000021",
+          "sachId": "30000000-0000-4000-8000-000000000002",
+          "maCaBiet": "BS0201",
+          "viTriKe": "Kệ A2 · Tầng 1",
+          "tinhTrang": "TOT",
+          "trangThai": "RANH"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000022",
+          "sachId": "30000000-0000-4000-8000-000000000002",
+          "maCaBiet": "BS0202",
+          "viTriKe": "Kệ A2 · Tầng 2",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000023",
+          "sachId": "30000000-0000-4000-8000-000000000002",
+          "maCaBiet": "BS0203",
+          "viTriKe": "Kệ A2 · Tầng 3",
+          "tinhTrang": "HONG",
+          "trangThai": "HONG"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "nhanDe": "Đất rừng phương Nam",
+      "tacGia": "Đoàn Giỏi",
+      "phanLoaiId": "40000000-0000-4000-8000-000000000001",
+      "nxb": "NXB Kim Đồng",
+      "namXb": 2024,
+      "isbn": null,
+      "anhBia": null,
+      "soBanRanh": 0,
+      "banSach": [
+        {
+          "id": "50000000-0000-4000-8000-000000000031",
+          "sachId": "30000000-0000-4000-8000-000000000003",
+          "maCaBiet": "BS0301",
+          "viTriKe": "Kệ A3 · Tầng 1",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000032",
+          "sachId": "30000000-0000-4000-8000-000000000003",
+          "maCaBiet": "BS0302",
+          "viTriKe": "Kệ A3 · Tầng 2",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000033",
+          "sachId": "30000000-0000-4000-8000-000000000003",
+          "maCaBiet": "BS0303",
+          "viTriKe": "Kệ A3 · Tầng 3",
+          "tinhTrang": "HONG",
+          "trangThai": "HONG"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "nhanDe": "Tuổi thơ dữ dội",
+      "tacGia": "Phùng Quán",
+      "phanLoaiId": "40000000-0000-4000-8000-000000000001",
+      "nxb": "NXB Kim Đồng",
+      "namXb": 2024,
+      "isbn": null,
+      "anhBia": null,
+      "soBanRanh": 0,
+      "banSach": [
+        {
+          "id": "50000000-0000-4000-8000-000000000041",
+          "sachId": "30000000-0000-4000-8000-000000000004",
+          "maCaBiet": "BS0401",
+          "viTriKe": "Kệ A4 · Tầng 1",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000042",
+          "sachId": "30000000-0000-4000-8000-000000000004",
+          "maCaBiet": "BS0402",
+          "viTriKe": "Kệ A4 · Tầng 2",
+          "tinhTrang": "TOT",
+          "trangThai": "DANG_MUON"
+        },
+        {
+          "id": "50000000-0000-4000-8000-000000000043",
+          "sachId": "30000000-0000-4000-8000-000000000004",
+          "maCaBiet": "BS0403",
+          "viTriKe": "Kệ A4 · Tầng 3",
+          "tinhTrang": "HONG",
+          "trangThai": "HONG"
+        }
+      ]
+    }
+  ],
+  "demoAnchor": "2026-12-05T03:00:00Z"
+}

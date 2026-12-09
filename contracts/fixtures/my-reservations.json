@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "0d311eba-5d26-4f2d-b767-297989ff5a86",
+      "sachId": "3a000000-0000-4000-8000-000000000296",
+      "nhanDe": "Tra cứu di sản — Nhập môn",
+      "tacGia": "Vũ Tuấn Kiệt",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "maThe": "BD0001",
+      "hoTen": "Bạn đọc Demo",
+      "thuTu": 0,
+      "trangThai": "DANG_GIU",
+      "datLuc": "2026-12-05T12:51:04Z",
+      "giuDenLuc": "2026-12-07T12:51:04Z",
+      "banSachId": "5a000000-0000-4000-8000-000000000316",
+      "maCaBiet": "BS0316",
+      "viTriKe": "K12-03",
+      "coTheHuy": true
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "total": 1
+  }
+}

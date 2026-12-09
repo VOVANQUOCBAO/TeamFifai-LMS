@@ -1,0 +1,56 @@
+{
+  "data": {
+    "phieu": {
+      "id": "7a000000-0000-4000-8000-000000000001",
+      "banDocId": "6a000000-0000-4000-8000-000000000016",
+      "banSachId": "5a000000-0000-4000-8000-000000000316",
+      "sachId": "3a000000-0000-4000-8000-000000000296",
+      "nhanDe": "Tra cứu di sản — Nhập môn",
+      "maCaBiet": "BS0316",
+      "muonLuc": "2026-11-09T01:40:00Z",
+      "hanTra": "2026-11-23T01:40:00Z",
+      "traLuc": "2026-12-05T12:51:04Z",
+      "soLanGiaHan": 0,
+      "soNgayQuaHan": 12,
+      "trangThai": "DA_TRA",
+      "tienPhat": 37000,
+      "maThe": "BD0016",
+      "hoTen": "Vũ Minh Anh",
+      "viTriKe": "K12-03"
+    },
+    "phat": {
+      "id": "a920ae3f-74dd-43d8-b6a2-9cb0f21e370a",
+      "soNgayQuaHan": 12,
+      "soTien": 37000,
+      "daThu": false,
+      "thuLuc": null,
+      "chiTiet": [
+        {
+          "tu": 1,
+          "den": 3,
+          "soNgay": 3,
+          "tien": 6000
+        },
+        {
+          "tu": 4,
+          "den": 10,
+          "soNgay": 7,
+          "tien": 21000
+        },
+        {
+          "tu": 11,
+          "den": 12,
+          "soNgay": 2,
+          "tien": 10000
+        }
+      ]
+    },
+    "giuCho": {
+      "datTruocId": "0d311eba-5d26-4f2d-b767-297989ff5a86",
+      "banDocId": "20000000-0000-4000-8000-000000000001",
+      "maThe": "BD0001",
+      "hoTen": "Bạn đọc Demo",
+      "giuDenLuc": "2026-12-07T12:51:04Z"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "PHIEU_DA_TRA",
+    "message": "Phiếu này đã được trả trước đó."
+  }
+}

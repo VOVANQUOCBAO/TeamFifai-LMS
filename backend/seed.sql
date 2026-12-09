@@ -82,8 +82,17 @@ FROM (VALUES (1, 2, 2, 48, NULL::integer), (3, 5, 3, 480, 48),
              (7, 5, 4, 480, 48)) AS loans(n, reader, copy, age_hours, returned_hours)
 ON CONFLICT (id) DO NOTHING;
 
+-- Biểu phạt bậc thang lũy tiến (policies.json v1.1.0 · fineTiers): ngày thứ n tính theo bậc chứa n.
+INSERT INTO bieu_phat (id, so_ngay_tu, so_ngay_den, tien_moi_ngay) VALUES
+  ('80000000-0000-4000-8000-000000000001', 1, 3, 2000),
+  ('80000000-0000-4000-8000-000000000002', 4, 10, 3000),
+  ('80000000-0000-4000-8000-000000000003', 11, NULL, 5000)
+ON CONFLICT (id) DO UPDATE SET so_ngay_tu = EXCLUDED.so_ngay_tu, so_ngay_den = EXCLUDED.so_ngay_den,
+  tien_moi_ngay = EXCLUDED.tien_moi_ngay;
+
+-- 4 ngày quá hạn = 3×2.000 + 1×3.000 = 9.000đ (tuần 11 ghi nhầm 12.000đ, xem docs/decisions.md).
 INSERT INTO phat (id, phieu_muon_id, so_ngay_qua_han, so_tien, da_thu, thu_luc) VALUES
-  ('70000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000003', 4, 12000, false, NULL),
-  ('70000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000007', 4, 12000, true, now() - INTERVAL '24 hours')
-ON CONFLICT (id) DO NOTHING;
+  ('70000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000003', 4, 9000, false, NULL),
+  ('70000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000007', 4, 9000, true, now() - INTERVAL '24 hours')
+ON CONFLICT (id) DO UPDATE SET so_tien = EXCLUDED.so_tien;
 COMMIT;

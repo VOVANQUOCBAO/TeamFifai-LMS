@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "sachId": "3a000000-0000-4000-8000-000000000036",
+      "nhanDe": "Ký ức phố nhỏ — Nhập môn",
+      "tacGia": "Vũ Thu Hà",
+      "soLuotMuon": 13
+    },
+    {
+      "sachId": "3a000000-0000-4000-8000-000000000054",
+      "nhanDe": "Văn học dân gian — Câu hỏi thường gặp",
+      "tacGia": "Phạm Bảo Ngọc",
+      "soLuotMuon": 11
+    },
+    {
+      "sachId": "3a000000-0000-4000-8000-000000000045",
+      "nhanDe": "Nhật ký làng nghề — Đọc và khám phá",
+      "tacGia": "Hoàng Gia Huy",
+      "soLuotMuon": 10
+    }
+  ]
+}

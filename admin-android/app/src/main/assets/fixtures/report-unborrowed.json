@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "sachId": "30000000-0000-4000-8000-000000000005",
+      "nhanDe": "Hoàng tử bé",
+      "tacGia": "Antoine de Saint-Exupéry",
+      "soBan": 2
+    },
+    {
+      "sachId": "30000000-0000-4000-8000-000000000006",
+      "nhanDe": "Những tấm lòng cao cả",
+      "tacGia": "Edmondo De Amicis",
+      "soBan": 2
+    },
+    {
+      "sachId": "30000000-0000-4000-8000-000000000007",
+      "nhanDe": "Alice ở xứ sở thần tiên",
+      "tacGia": "Lewis Carroll",
+      "soBan": 2
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "pageSize": 3,
+    "total": 102
+  }
+}

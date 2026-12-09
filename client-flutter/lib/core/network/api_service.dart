@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:http/http.dart' as http;
+
 import '../../data/models/library_models.dart';
 import '../errors/app_error.dart';
 
@@ -17,6 +19,7 @@ class ApiService {
 
   Future<Json> request(
     String path, {
+    String method = 'GET',
     String? token,
     Json? body,
     Map<String, String>? query,
@@ -28,11 +31,30 @@ class ApiService {
       if (token != null) 'Authorization': 'Bearer $token',
     };
     try {
-      final response =
-          await (body == null
-                  ? client.get(uri, headers: headers)
-                  : client.post(uri, headers: headers, body: jsonEncode(body)))
-              .timeout(timeout);
+      final response = await (switch (method) {
+        'GET' => client.get(uri, headers: headers),
+        'POST' => client.post(
+          uri,
+          headers: headers,
+          body: jsonEncode(body ?? {}),
+        ),
+        'PATCH' => client.patch(
+          uri,
+          headers: headers,
+          body: jsonEncode(body ?? {}),
+        ),
+        'DELETE' => client.delete(
+          uri,
+          headers: headers,
+          body: jsonEncode(body ?? {}),
+        ),
+        _ => throw ArgumentError.value(
+          method,
+          'method',
+          'Unsupported HTTP method',
+        ),
+      }).timeout(timeout);
+      if (response.statusCode == 204) return {};
       Json? json;
       try {
         final decoded = jsonDecode(utf8.decode(response.bodyBytes));

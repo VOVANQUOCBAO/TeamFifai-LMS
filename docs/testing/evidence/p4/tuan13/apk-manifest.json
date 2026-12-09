@@ -1,0 +1,16 @@
+{
+  "codeCommit": "d0ae2b4",
+  "build": "debug",
+  "artifacts": [
+    {
+      "file": "TeamFifai-Week13-Mock.apk",
+      "bytes": 157519445,
+      "sha256": "651a55a6c19baf062ed04e1be20792de8fc3556b06fcfd2a66e11500d4d91acd"
+    },
+    {
+      "file": "TeamFifai-Week13-Live.apk",
+      "bytes": 157519445,
+      "sha256": "936b78fe720e7a9484019bca00b673c0286cd3763e4d4603cbd009eeebaf99b3"
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/session/session_controller.dart';
 import '../../../data/models/library_models.dart';
 import '../../../shared/widgets/paged_list.dart';
+import 'book_detail_screen.dart';
 
 class BooksScreen extends StatefulWidget {
   final SessionController session;
@@ -12,6 +14,8 @@ class BooksScreen extends StatefulWidget {
 
 class _BooksScreenState extends State<BooksScreen> {
   final _search = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  var _listKey = GlobalKey<PagedListState<Book>>();
   String _keyword = '';
   @override
   void dispose() {
@@ -20,8 +24,24 @@ class _BooksScreenState extends State<BooksScreen> {
   }
 
   void _submit() {
+    if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() => _keyword = _search.text.trim());
+    setState(() {
+      _keyword = _search.text.trim();
+      _listKey = GlobalKey<PagedListState<Book>>();
+    });
+  }
+
+  Future<void> _open(Book book) async {
+    final result = await Navigator.push<String?>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            BookDetailScreen(session: widget.session, sachId: book.id),
+      ),
+    );
+    if (!mounted) return;
+    if (result == 'reserved') await _listKey.currentState?.refresh();
   }
 
   @override
@@ -38,19 +58,24 @@ class _BooksScreenState extends State<BooksScreen> {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 8),
-            const Text('Tra cứu nhan đề, tác giả và số bản sẵn sàng.'),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _search,
-              onSubmitted: (_) => _submit(),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Tìm nhan đề hoặc tác giả',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: 'Tìm kiếm',
-                  onPressed: _submit,
-                  icon: const Icon(Icons.arrow_forward),
+            const Text('Tra cứu sách, xem vị trí kệ và đặt trước.'),
+            const SizedBox(height: 16),
+            Form(
+              key: _form,
+              child: TextFormField(
+                controller: _search,
+                onFieldSubmitted: (_) => _submit(),
+                textInputAction: TextInputAction.search,
+                validator: (v) =>
+                    (v?.length ?? 0) > 200 ? 'Từ khóa tối đa 200 ký tự.' : null,
+                decoration: InputDecoration(
+                  hintText: 'Tìm nhan đề hoặc tác giả',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    tooltip: 'Tìm kiếm',
+                    onPressed: _submit,
+                    icon: const Icon(Icons.arrow_forward),
+                  ),
                 ),
               ),
             ),
@@ -59,7 +84,7 @@ class _BooksScreenState extends State<BooksScreen> {
       ),
       Expanded(
         child: PagedList<Book>(
-          key: ValueKey(_keyword),
+          key: _listKey,
           session: widget.session,
           load: (page) => widget.session.repository.books(
             widget.session.current!.token,
@@ -67,22 +92,22 @@ class _BooksScreenState extends State<BooksScreen> {
             page: page,
           ),
           emptyMessage: 'Không tìm thấy sách phù hợp. Thử từ khóa khác nhé.',
-          itemBuilder: (book) => Card(
+          itemBuilder: (b) => Card(
             margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      width: 64,
-                      height: 88,
-                      child: book.anhBia == null
+            child: InkWell(
+              onTap: () => _open(b),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 60,
+                      height: 84,
+                      child: b.anhBia == null
                           ? _cover(context)
                           : Image.network(
-                              book.anhBia!,
+                              b.anhBia!,
                               fit: BoxFit.cover,
                               loadingBuilder: (_, child, progress) =>
                                   progress == null
@@ -94,33 +119,34 @@ class _BooksScreenState extends State<BooksScreen> {
                                   _cover(context),
                             ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          book.nhanDe,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(book.tacGia),
-                        const SizedBox(height: 10),
-                        Text(
-                          book.soBanRanh > 0
-                              ? '${book.soBanRanh} bản sẵn sàng'
-                              : 'Hiện chưa có bản rảnh',
-                          style: TextStyle(
-                            color: book.soBanRanh > 0
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.error,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            b.nhanDe,
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(b.tacGia),
+                          const SizedBox(height: 8),
+                          Text(
+                            b.soBanRanh > 0
+                                ? '${b.soBanRanh} bản sẵn sàng'
+                                : 'Hiện chưa có bản rảnh',
+                            style: TextStyle(
+                              color: b.soBanRanh > 0
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
               ),
             ),
           ),

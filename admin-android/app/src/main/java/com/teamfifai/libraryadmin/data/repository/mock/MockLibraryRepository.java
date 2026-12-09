@@ -13,13 +13,19 @@ import com.teamfifai.libraryadmin.data.dto.BookDetailDto;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
 import com.teamfifai.libraryadmin.data.dto.DataResponse;
 import com.teamfifai.libraryadmin.data.dto.ErrorResponseDto;
+import com.teamfifai.libraryadmin.data.dto.FineDto;
+import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
 import com.teamfifai.libraryadmin.data.dto.LoanDto;
 import com.teamfifai.libraryadmin.data.dto.LoginDataDto;
 import com.teamfifai.libraryadmin.data.dto.PageResponse;
 import com.teamfifai.libraryadmin.data.dto.ReaderDto;
+import com.teamfifai.libraryadmin.data.dto.ReportDtos;
+import com.teamfifai.libraryadmin.data.dto.ReservationDto;
+import com.teamfifai.libraryadmin.data.dto.ReturnResultDto;
 import com.teamfifai.libraryadmin.data.repository.AppError;
 import com.teamfifai.libraryadmin.data.repository.LibraryRepository;
 import com.teamfifai.libraryadmin.session.SessionManager;
+import com.teamfifai.libraryadmin.util.FinePolicy;
 import com.teamfifai.libraryadmin.util.Formatters;
 
 import java.io.IOException;
@@ -29,12 +35,15 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
- * Chế độ DEMO: đọc bản sao contracts/fixtures trong assets, giữ trạng thái "đã mượn" trong bộ nhớ.
- * Áp dụng cùng thứ tự kiểm tra nghiệp vụ như backend để form mượn được nghiệm thu trước khi có live.
+ * Chế độ DEMO: đọc bản sao contracts/fixtures (v1.1.0, phản hồi thật của backend) trong assets, giữ
+ * trạng thái trong bộ nhớ. Cho mượn áp cùng thứ tự kiểm tra như backend; lưu thông tuần 13 (trả, gia hạn,
+ * đặt trước, phạt) chạy qua {@link MockCirculation} với cùng luật của policies.json.
  */
 public class MockLibraryRepository implements LibraryRepository {
     private static final long DELAY_MS = 350;
@@ -44,6 +53,12 @@ public class MockLibraryRepository implements LibraryRepository {
     private final Gson gson = new Gson();
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean loanCreated;
+    private MockCirculation circulation;
+
+    /** Một thao tác lưu thông có thể thất bại với lỗi nghiệp vụ. */
+    private interface Operation<T> {
+        T run(MockCirculation c) throws MockCirculation.Failure;
+    }
 
     public MockLibraryRepository(Context context) {
         this.context = context.getApplicationContext();
@@ -131,8 +146,165 @@ public class MockLibraryRepository implements LibraryRepository {
             DataResponse<LoanDto> response = fixture("create-loan-response.json",
                 new TypeToken<DataResponse<LoanDto>>() {}.getType());
             loanCreated = true;
+            LoanDto staffView = gson.fromJson(gson.toJson(response.data), LoanDto.class);
+            staffView.maThe = reader.maThe;
+            staffView.hoTen = reader.hoTen;
+            staffView.viTriKe = copy.viTriKe;
+            circulation().addLoan(staffView);
             succeed(callback, response.data);
         }
+    }
+
+    // ---- Tuần 13: lưu thông ----
+
+    @Override
+    public void listLoans(String trangThai, String tuKhoa, int page, int pageSize,
+                          Callback<PageResponse<LoanDto>> callback) {
+        if (!authorized(callback)) return;
+        succeed(callback, paginate(circulation().loans(trangThai, tuKhoa), page, pageSize));
+    }
+
+    @Override
+    public void returnLoan(String phieuMuonId, String tinhTrang, Callback<ReturnResultDto> callback) {
+        perform(callback, c -> c.returnLoan(phieuMuonId, tinhTrang));
+    }
+
+    @Override
+    public void renewLoan(String phieuMuonId, Callback<LoanDto> callback) {
+        perform(callback, c -> c.renew(phieuMuonId));
+    }
+
+    @Override
+    public void listReservations(String sachId, String tuKhoa, int page, int pageSize,
+                                 Callback<PageResponse<ReservationDto>> callback) {
+        if (!authorized(callback)) return;
+        succeed(callback, paginate(circulation().reservations(sachId, tuKhoa), page, pageSize));
+    }
+
+    @Override
+    public void issueReservation(String datTruocId, Callback<IssueResultDto> callback) {
+        perform(callback, c -> c.issue(datTruocId));
+    }
+
+    @Override
+    public void cancelReservation(String datTruocId, Callback<ReservationDto> callback) {
+        perform(callback, c -> c.cancel(datTruocId));
+    }
+
+    @Override
+    public void listFines(Boolean daThu, String tuKhoa, int page, int pageSize,
+                          Callback<PageResponse<FineDto>> callback) {
+        if (!authorized(callback)) return;
+        succeed(callback, paginate(circulation().fines(daThu, tuKhoa), page, pageSize));
+    }
+
+    @Override
+    public void collectFine(String phatId, Callback<FineDto> callback) {
+        perform(callback, c -> c.collect(phatId));
+    }
+
+    // ---- Báo cáo: fixture chụp từ backend, không lọc theo khoảng ngày ở chế độ DEMO ----
+
+    @Override
+    public void reportHotBooks(String tu, String den, int gioiHan, Callback<List<ReportDtos.HotBook>> callback) {
+        if (!authorized(callback)) return;
+        DataResponse<List<ReportDtos.HotBook>> response = fixture("report-hot-books.json",
+            new TypeToken<DataResponse<List<ReportDtos.HotBook>>>() {}.getType());
+        List<ReportDtos.HotBook> rows = response.data;
+        succeed(callback, new ArrayList<>(rows.subList(0, Math.min(gioiHan, rows.size()))));
+    }
+
+    @Override
+    public void reportOverdue(String tu, String den, Callback<ReportDtos.Overdue> callback) {
+        if (!authorized(callback)) return;
+        DataResponse<ReportDtos.Overdue> response = fixture("report-overdue.json",
+            new TypeToken<DataResponse<ReportDtos.Overdue>>() {}.getType());
+        succeed(callback, response.data);
+    }
+
+    @Override
+    public void reportUnborrowed(int page, int pageSize, Callback<PageResponse<ReportDtos.Unborrowed>> callback) {
+        if (!authorized(callback)) return;
+        PageResponse<ReportDtos.Unborrowed> response = fixture("report-unborrowed.json",
+            new TypeToken<PageResponse<ReportDtos.Unborrowed>>() {}.getType());
+        succeed(callback, response);
+    }
+
+    @Override
+    public void reportFines(String tu, String den, Callback<ReportDtos.Fines> callback) {
+        if (!authorized(callback)) return;
+        DataResponse<ReportDtos.Fines> response = fixture("report-fines.json",
+            new TypeToken<DataResponse<ReportDtos.Fines>>() {}.getType());
+        succeed(callback, response.data);
+    }
+
+    private <T> void perform(Callback<T> callback, Operation<T> operation) {
+        if (!authorized(callback)) return;
+        try {
+            succeed(callback, operation.run(circulation()));
+        } catch (MockCirculation.Failure failure) {
+            AppError error = new AppError(failure.status, failure.code, failure.getMessage());
+            main.postDelayed(() -> callback.onError(error), DELAY_MS);
+        }
+    }
+
+    /**
+     * Trạng thái ban đầu theo kịch bản demo (demo-ids.json → week13): 3 phiếu quá hạn lâu nhất,
+     * phiếu quá hạn 12 ngày của nhan đề demo (trả = 37.000đ), lịch sử đã trả của cùng bạn đọc,
+     * hàng đợi 5 lượt của một nhan đề, lượt DANG_CHO của BD0001 trên nhan đề demo, 3 khoản phạt chưa thu.
+     */
+    private MockCirculation circulation() {
+        if (circulation != null) return circulation;
+        List<LoanDto> loans = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        PageResponse<LoanDto> overdue = fixture("loans-overdue.json", new TypeToken<PageResponse<LoanDto>>() {}.getType());
+        for (LoanDto loan : overdue.data) if (seen.add(loan.id)) loans.add(loan);
+        DataResponse<ReturnResultDto> returned = fixture("return-loan-response.json",
+            new TypeToken<DataResponse<ReturnResultDto>>() {}.getType());
+        LoanDto demo = returned.data.phieu; // trước khi trả: đang mượn, chưa ghi phạt
+        demo.traLuc = null;
+        demo.trangThai = "DANG_MUON";
+        if (seen.add(demo.id)) loans.add(demo);
+        PageResponse<LoanDto> history = fixture("my-history.json", new TypeToken<PageResponse<LoanDto>>() {}.getType());
+        for (LoanDto loan : history.data) {
+            if (!seen.add(loan.id) || loan.isOpen()) continue;
+            loan.maThe = demo.maThe; // lịch sử của chính bạn đọc có phiếu demo
+            loan.hoTen = demo.hoTen;
+            loans.add(loan);
+        }
+        List<ReservationDto> reservations = new ArrayList<>();
+        PageResponse<ReservationDto> queue = fixture("reservation-queue.json",
+            new TypeToken<PageResponse<ReservationDto>>() {}.getType());
+        reservations.addAll(queue.data);
+        DataResponse<ReservationDto> waiting = fixture("create-reservation-response.json",
+            new TypeToken<DataResponse<ReservationDto>>() {}.getType());
+        reservations.add(waiting.data);
+        PageResponse<FineDto> unpaid = fixture("fines-unpaid.json", new TypeToken<PageResponse<FineDto>>() {}.getType());
+        // Mỗi khoản phạt mẫu là một phiếu đã trả trễ: dựng lại phiếu để bộ lọc "Đã trả" có dữ liệu khớp màn Thu phạt.
+        for (FineDto fine : unpaid.data) {
+            if (fine.phieuMuonId == null || !seen.add(fine.phieuMuonId)) continue;
+            LoanDto loan = new LoanDto();
+            loan.id = fine.phieuMuonId;
+            loan.banDocId = fine.banDocId;
+            loan.nhanDe = fine.nhanDe;
+            loan.maCaBiet = fine.maCaBiet;
+            loan.hanTra = fine.hanTra;
+            Date due = Formatters.parseUtc(fine.hanTra);
+            loan.muonLuc = due == null ? null
+                : Formatters.isoUtc(new Date(due.getTime() - FinePolicy.LOAN_DURATION_HOURS * 3_600_000L));
+            loan.traLuc = fine.traLuc;
+            loan.soNgayQuaHan = fine.soNgayQuaHan;
+            loan.tienPhat = fine.soTien;
+            loan.trangThai = "DA_TRA";
+            loan.maThe = fine.maThe;
+            loan.hoTen = fine.hoTen;
+            loans.add(loan);
+        }
+        // Phạt của phiếu demo (đã đặt lại thành đang mượn) bỏ đi để trả lần nữa không sinh hai khoản cho một phiếu.
+        List<FineDto> fines = new ArrayList<>();
+        for (FineDto fine : unpaid.data) if (!demo.id.equals(fine.phieuMuonId)) fines.add(fine);
+        circulation = new MockCirculation(loans, reservations, fines, Date::new);
+        return circulation;
     }
 
     private BookDetailDto currentDetail() {

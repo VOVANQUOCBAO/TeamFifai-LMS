@@ -67,5 +67,105 @@
   },
   "error-501-chuc_nang_chua_tich_hop.json": {
     "schema": "ErrorResponse"
+  },
+  "empty-request.json": {
+    "schema": "EmptyRequest"
+  },
+  "loans-overdue.json": {
+    "schema": "StaffLoanListResponse"
+  },
+  "return-loan-request.json": {
+    "schema": "ReturnLoanRequest"
+  },
+  "return-loan-response.json": {
+    "schema": "ReturnLoanResponse"
+  },
+  "renew-loan-response.json": {
+    "schema": "LoanResponse"
+  },
+  "my-history.json": {
+    "schema": "LoanListResponse"
+  },
+  "my-fines.json": {
+    "schema": "FineListResponse"
+  },
+  "create-reservation-request.json": {
+    "schema": "CreateReservationRequest"
+  },
+  "create-reservation-response.json": {
+    "schema": "ReservationResponse"
+  },
+  "my-reservations.json": {
+    "schema": "ReservationListResponse"
+  },
+  "reservation-queue.json": {
+    "schema": "ReservationListResponse"
+  },
+  "cancel-reservation-response.json": {
+    "schema": "ReservationResponse"
+  },
+  "issue-reservation-response.json": {
+    "schema": "IssueReservationResponse"
+  },
+  "fines-unpaid.json": {
+    "schema": "FineListResponse"
+  },
+  "collect-fine-response.json": {
+    "schema": "FineResponse"
+  },
+  "job-response.json": {
+    "schema": "JobResponse"
+  },
+  "report-hot-books.json": {
+    "schema": "HotBooksReportResponse"
+  },
+  "report-overdue.json": {
+    "schema": "OverdueReportResponse"
+  },
+  "report-unborrowed.json": {
+    "schema": "UnborrowedReportResponse"
+  },
+  "report-fines.json": {
+    "schema": "FineReportResponse"
+  },
+  "upload-cover-response.json": {
+    "schema": "UploadCoverResponse",
+    "note": "Minh họa: anhBia thật là URL public của bucket anh-bia trong dự án Supabase đang chạy."
+  },
+  "error-400-tep_khong_hop_le.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-401-job_secret_khong_hop_le.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-da_co_dat_truoc.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-dat_truoc_chua_giu.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-dat_truoc_da_huy.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-dat_truoc_het_han.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-gia_han_khong_duoc.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-phat_da_thu.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-phieu_da_tra.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-409-sach_con_ban_ranh.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-413-tep_qua_lon.json": {
+    "schema": "ErrorResponse"
+  },
+  "error-502-luu_tru_khong_san_sang.json": {
+    "schema": "ErrorResponse"
   }
 }

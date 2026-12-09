@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "TEP_KHONG_HOP_LE",
+    "message": "Vui lòng chọn một ảnh JPEG, PNG hoặc WebP."
+  }
+}

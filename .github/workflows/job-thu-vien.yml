@@ -1,0 +1,44 @@
+name: Job thư viện
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: job-thu-vien
+  cancel-in-progress: false
+
+jobs:
+  thu-vien:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_URL: ${{ secrets.API_URL }}
+    steps:
+      - name: Kiểm tra Render và PostgreSQL
+        shell: bash
+        run: |
+          test -n "$API_URL"
+          result=0
+          status=$(curl --silent --show-error --max-time 120 --output /dev/null \
+            --write-out '%{http_code}' "${API_URL%/}/health") || result=$?
+          printf 'GET /health → HTTP %s\n' "$status"
+          test "$result" -eq 0 && test "$status" = 200
+
+      - name: Gọi job hết giữ
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          test -n "$API_URL"
+          test -n "$JOB_SECRET"
+          result=0
+          status=$(curl --silent --show-error --max-time 120 --output /dev/null \
+            --write-out '%{http_code}' --request POST --header "x-job-secret: $JOB_SECRET" \
+            "${API_URL%/}/api/v1/internal/jobs/thu-vien") || result=$?
+          printf 'POST /api/v1/internal/jobs/thu-vien → HTTP %s\n' "$status"
+          test "$result" -eq 0 && test "$status" = 200

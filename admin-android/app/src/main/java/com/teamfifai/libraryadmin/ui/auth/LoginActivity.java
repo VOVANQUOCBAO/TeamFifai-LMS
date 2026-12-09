@@ -17,7 +17,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.teamfifai.libraryadmin.R;
 import com.teamfifai.libraryadmin.config.AppConfig;
 import com.teamfifai.libraryadmin.session.SessionManager;
-import com.teamfifai.libraryadmin.ui.catalog.books.BooksActivity;
+import com.teamfifai.libraryadmin.ui.dashboard.DashboardActivity;
 
 /** Màn hình 1: đăng nhập, kiểm tra form, chỉ ADMIN/THU_THU được vào. */
 public class LoginActivity extends AppCompatActivity {
@@ -34,7 +34,7 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (new SessionManager(this).canUseLibraryFunctions()) {
-            openBooks();
+            openHome();
             return;
         }
         setContentView(R.layout.activity_login);
@@ -88,7 +88,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void render(LoginViewModel.State state) {
         if (state.loggedIn) {
-            openBooks();
+            openHome();
             return;
         }
         progress.setVisibility(state.loading ? View.VISIBLE : View.GONE);
@@ -99,8 +99,8 @@ public class LoginActivity extends AppCompatActivity {
         txtError.setText(state.errorMessage);
     }
 
-    private void openBooks() {
-        Intent intent = new Intent(this, BooksActivity.class);
+    private void openHome() {
+        Intent intent = new Intent(this, DashboardActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();

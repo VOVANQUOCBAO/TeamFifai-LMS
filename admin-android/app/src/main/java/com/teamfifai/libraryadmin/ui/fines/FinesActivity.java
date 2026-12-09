@@ -1,85 +1,111 @@
 package com.teamfifai.libraryadmin.ui.fines;
 
 import android.os.Bundle;
-import android.graphics.Color;
-import android.widget.*;
-import androidx.appcompat.app.AppCompatActivity;
-import com.teamfifai.libraryadmin.data.demo.DemoAdminData;
+import android.view.LayoutInflater;
+import android.view.MenuItem;
+import android.widget.TextView;
 
-public class FinesActivity extends AppCompatActivity {
-    private LinearLayout list;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModelProvider;
 
-    private int dp(int n) {
-        return (int) (n * getResources().getDisplayMetrics().density);
-    }
+import com.teamfifai.libraryadmin.R;
+import com.teamfifai.libraryadmin.data.dto.FineDto;
+import com.teamfifai.libraryadmin.data.dto.ReportDtos;
+import com.teamfifai.libraryadmin.ui.common.ListScreen;
+import com.teamfifai.libraryadmin.ui.common.Notice;
+import com.teamfifai.libraryadmin.ui.common.PagedListViewModel;
+import com.teamfifai.libraryadmin.ui.common.RowAdapter;
+import com.teamfifai.libraryadmin.ui.common.StaffActivity;
+import com.teamfifai.libraryadmin.ui.common.Ui;
+import com.teamfifai.libraryadmin.util.FinePolicy;
+import com.teamfifai.libraryadmin.util.Formatters;
 
-    private TextView text(String value, int size) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(Color.rgb(35, 48, 75));
-        t.setPadding(0, dp(6), 0, dp(6));
-        return t;
-    }
+/** Màn 7: thu phạt. Lọc Chưa thu / Đã thu / Tất cả, tổng tiền ở đầu màn, biểu phạt ba bậc, xác nhận trước khi thu. */
+public class FinesActivity extends StaffActivity {
+    private FinesViewModel viewModel;
+    private ListScreen screen;
+    private TextView txtTotals;
+    private boolean busy;
+    private final RowAdapter<FineDto> adapter = new RowAdapter<FineDto>() {
+        @Override
+        protected void bind(Row row, FineDto f) {
+            row.title.setText(f.maThe + " · " + f.hoTen);
+            Ui.badge(row.badge, Formatters.vnd(f.soTien),
+                f.daThu ? R.color.ok_bg : R.color.error_bg, f.daThu ? R.color.ok_text : R.color.error_text);
+            row.subtitle.setText(f.nhanDe + " · bản " + f.maCaBiet);
+            row.meta.setText("Quá hạn " + f.soNgayQuaHan + " ngày · trả " + Formatters.vnShort(f.traLuc)
+                + (f.daThu ? " · đã thu " + Formatters.vnShort(f.thuLuc) : " · chưa thu"));
+            if (!f.daThu) row.primary("Xác nhận đã thu", !busy, v -> confirmCollect(f));
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!requireStaffSession()) return;
+        setContentView(R.layout.activity_list);
+        bindDemoBanner();
+        setTitle(R.string.fines_title);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
-        root.setBackgroundColor(Color.rgb(245, 246, 250));
+        viewModel = new ViewModelProvider(this).get(FinesViewModel.class);
+        viewModel.start("false", null);
+        PagedListViewModel.State<FineDto> s = viewModel.state().getValue();
 
-        root.addView(text("QUẢN LÝ TIỀN PHẠT", 23));
-        root.addView(text("Theo dõi khoản phạt và thanh toán", 14));
+        screen = new ListScreen(this);
+        LayoutInflater inflater = LayoutInflater.from(this);
+        inflater.inflate(R.layout.view_fines_header, screen.header, true);
+        txtTotals = screen.header.findViewById(R.id.txtTotals);
+        ((TextView) screen.header.findViewById(R.id.txtTiers)).setText(FinePolicy.tableText()
+            + "\nVí dụ: " + FinePolicy.explain(12, FinePolicy.breakdown(12), FinePolicy.amount(12)));
 
-        ScrollView scroll = new ScrollView(this);
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        root.addView(scroll);
+        screen.setup(adapter, viewModel::loadMore, viewModel::refresh);
+        screen.addChip("Chưa thu", "false", s.filter, viewModel::setFilter);
+        screen.addChip("Đã thu", "true", s.filter, viewModel::setFilter);
+        screen.addChip("Tất cả", null, s.filter, viewModel::setFilter);
+        screen.enableSearch("Mã thẻ, họ tên, nhan đề", s.keyword, viewModel::search);
 
-        setContentView(root);
-        render();
+        viewModel.state().observe(this, this::render);
+        viewModel.totals().observe(this, this::renderTotals);
+        viewModel.busy().observe(this, b -> {
+            busy = Boolean.TRUE.equals(b);
+            adapter.notifyDataSetChanged();
+        });
+        viewModel.notices().observe(this, event -> {
+            Notice n = event.take();
+            if (n == null) return;
+            if (n.error != null && handleAuthError(n.error)) return;
+            Ui.snack(this, n.text);
+        });
     }
 
-    private void render() {
-        list.removeAllViews();
+    private void renderTotals(ReportDtos.Fines t) {
+        txtTotals.setText(t == null ? "Chưa tải được tổng tiền phạt."
+            : "Còn nợ: " + Formatters.vnd(t.chuaThu) + " · đã thu: " + Formatters.vnd(t.daThu)
+                + " · " + t.soPhat + " khoản");
+    }
 
-        TextView summary = text(
-            "Số khoản chưa thanh toán: " + DemoAdminData.countUnpaidFines()
-            + "\nTổng tiền còn nợ: "
-            + String.format("%,d", DemoAdminData.totalUnpaidAmount()) + " VNĐ",
-            17
-        );
-        list.addView(summary);
+    private void render(PagedListViewModel.State<FineDto> s) {
+        if (s.error != null && handleAuthError(s.error)) return;
+        adapter.submit(s.items);
+        String empty = "false".equals(s.filter) ? "Không còn khoản phạt nào chưa thu."
+            : "true".equals(s.filter) ? "Chưa thu khoản phạt nào." : "Chưa có khoản phạt nào.";
+        screen.render(s, empty, "Hiển thị " + s.items.size() + "/" + s.total + " khoản");
+    }
 
-        for (DemoAdminData.Fine fine : DemoAdminData.fines) {
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(10), dp(14), dp(10));
-            card.setBackgroundColor(Color.WHITE);
+    private void confirmCollect(FineDto f) {
+        Ui.confirm(this, "Xác nhận đã thu",
+            "Ghi nhận đã thu " + Formatters.vnd(f.soTien) + " của " + f.maThe + " · " + f.hoTen
+                + " (quá hạn " + f.soNgayQuaHan + " ngày, “" + f.nhanDe + "”)?\nThao tác này không hoàn tác được.",
+            "Đã thu", () -> viewModel.collect(f));
+    }
 
-            card.addView(text("Bạn đọc: " + fine.reader, 16));
-            card.addView(text("Lý do: " + fine.reason, 14));
-            card.addView(text("Số tiền: " + String.format("%,d", fine.amount) + " VNĐ", 14));
-            card.addView(text("Trạng thái: " + (fine.paid ? "Đã thanh toán" : "Chưa thanh toán"), 14));
-
-            if (!fine.paid) {
-                Button pay = new Button(this);
-                pay.setText("Xác nhận đã thanh toán");
-                card.addView(pay);
-                pay.setOnClickListener(v -> {
-                    fine.paid = true;
-                    render();
-                    Toast.makeText(this, "Đã cập nhật thanh toán demo", Toast.LENGTH_SHORT).show();
-                });
-            }
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-            params.bottomMargin = dp(12);
-            list.addView(card, params);
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 }

@@ -1,5 +1,5 @@
-# Render Blueprint cho backend tích hợp tuần 11 (Render → New → Blueprint → chọn repo này).
-# Giá trị bí mật (DATABASE_URL, DATABASE_CA_CERT) nhập trên dashboard Render, không commit.
+# Render Blueprint cho backend tích hợp (Render → New → Blueprint → chọn repo này).
+# Nhập giá trị bí mật trên dashboard Render.
 services:
   - type: web
     name: teamfifai-lms-api
@@ -9,7 +9,8 @@ services:
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
-    healthCheckPath: /health
+    # /health/live không gọi DB: Supabase tạm dừng thì Render vẫn chuyển request vào app.
+    healthCheckPath: /health/live
     envVars:
       - key: NODE_VERSION
         value: 20.20.2
@@ -25,3 +26,9 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: JOB_SECRET
+        sync: false

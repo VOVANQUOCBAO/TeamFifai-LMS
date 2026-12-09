@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "DAT_TRUOC_DA_HUY",
+    "message": "Lượt đặt trước đã kết thúc (đã hủy hoặc đã nhận sách)."
+  }
+}

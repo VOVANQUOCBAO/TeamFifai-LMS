@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "80000000-0000-4000-8000-000000000001",
+      "phieuMuonId": "60000000-0000-4000-8000-000000000020",
+      "nhanDe": "Dế Mèn phiêu lưu ký",
+      "soNgayQuaHan": 4,
+      "soTien": 9000,
+      "daThu": false,
+      "thuLuc": null,
+      "hanTra": "2026-11-15T03:00:00Z",
+      "traLuc": "2026-11-19T03:00:00Z"
+    },
+    {
+      "id": "80000000-0000-4000-8000-000000000002",
+      "phieuMuonId": "60000000-0000-4000-8000-000000000021",
+      "nhanDe": "Tôi thấy hoa vàng trên cỏ xanh",
+      "soNgayQuaHan": 3,
+      "soTien": 6000,
+      "daThu": true,
+      "thuLuc": "2026-11-20T03:00:00Z",
+      "hanTra": "2026-11-15T03:00:00Z",
+      "traLuc": "2026-11-18T03:00:00Z"
+    }
+  ]
+}

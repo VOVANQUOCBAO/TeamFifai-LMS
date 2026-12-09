@@ -1,9 +1,11 @@
 openapi: 3.0.3
 info:
-  title: Đề 21 - Tuần 11 - Hợp đồng chung
-  version: 1.0.0
-  description: Người 1 làm nền tảng; người 3/4 làm app; người 2 tích hợp và làm loans
-    sau cùng. URL tương đối tới cùng origin backend.
+  title: Đề 21 - Tuần 13 - Hợp đồng chung
+  version: 1.1.0
+  description: Người 1 làm nền tảng và báo cáo; người 2 làm lưu thông (mượn, trả,
+    gia hạn, đặt trước, giữ 48 giờ, phạt bậc thang, job); người 3/4 làm app. URL tương
+    đối tới cùng origin backend. 1.1.0 chỉ THÊM trường/đường dẫn so với 1.0.0, không
+    đổi nghĩa trường cũ.
 servers:
 - url: /
 security:
@@ -27,6 +29,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      x-owner: member2
+      description: Chỉ báo tiến trình còn sống, không gọi PostgreSQL. Render dùng làm
+        healthCheckPath; người kiểm tra mở /health để thấy cả DB.
+      responses:
+        '200':
+          description: Tiến trình backend đang chạy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                        - ok
   /api/v1/auth/dang-nhap:
     post:
       operationId: login
@@ -231,6 +259,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/v1/phieu-muon:
+    get:
+      operationId: listLoans
+      x-owner: member2
+      x-roles: &id005
+      - ADMIN
+      - THU_THU
+      parameters:
+      - name: trangThai
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DANG_MUON
+          - DA_TRA
+          - QUA_HAN
+        description: QUA_HAN = đang mượn và soNgayQuaHan > 0 (policies.overdueDayRule)
+      - name: tuKhoa
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Mã thẻ, họ tên, mã cá biệt hoặc nhan đề
+      - name: banDocId
+        in: query
+        required: false
+        schema: *id002
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: Phiếu cho thủ thư; phiếu mở xếp theo hạn trả sớm nhất, phiếu
+            đã trả theo traLuc mới nhất
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffLoanListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     post:
       operationId: createLoan
       x-owner: member2
@@ -275,7 +364,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Xung đột nghiệp vụ
+          description: THE_HET_HAN, BAN_DOC_BI_KHOA, CON_NO_PHAT, VUOT_GIOI_HAN_MUON,
+            BAN_SACH_KHONG_SAN_SANG (bản đang GIU_CHO cho người đặt trước cũng không
+            cho mượn ở đây)
           content:
             application/json:
               schema:
@@ -286,9 +377,122 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '501':
-          description: Chờ người 2 tích hợp; không dùng trong nghiệm thu bản cuối
-            tuần 11
+  /api/v1/phieu-muon/{id}/tra:
+    patch:
+      operationId: returnLoan
+      x-owner: member2
+      x-roles: *id005
+      parameters:
+      - &id006
+        name: id
+        in: path
+        required: true
+        schema: *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnLoanRequest'
+      responses:
+        '200':
+          description: 'Trả sách trong một transaction: ghi tra_luc, tạo phat (nếu
+            trễ) theo bieu_phat, bản TOT về RANH rồi giữ 48 giờ cho người đầu hàng
+            đợi nhan đề (nếu có)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnLoanResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: PHIEU_DA_TRA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/phieu-muon/{id}/gia-han:
+    patch:
+      operationId: renewLoan
+      x-owner: member2
+      x-roles: *id001
+      parameters:
+      - *id006
+      requestBody: &id008
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+      responses:
+        '200':
+          description: 'Gia hạn: hanTra + renewExtraDays ngày, soLanGiaHan + 1. BAN_DOC
+            chỉ gia hạn phiếu của mình'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: GIA_HAN_KHONG_DUOC (đã trả, quá hạn, đã gia hạn maxRenewals
+            lần, nhan đề có người đặt trước, hạn mới vượt hạn thẻ) hoặc BAN_DOC_BI_KHOA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
           content:
             application/json:
               schema:
@@ -341,9 +545,747 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '501':
-          description: Chờ người 2 tích hợp; không dùng trong nghiệm thu bản cuối
-            tuần 11
+  /api/v1/ban-doc/toi/lich-su:
+    get:
+      operationId: listMyHistory
+      x-owner: member2
+      x-roles: &id007
+      - BAN_DOC
+      parameters:
+      - *id003
+      - *id004
+      description: Định danh từ JWT sub. Không nhận banDocId/tuKhoa.
+      responses:
+        '200':
+          description: Mọi phiếu (đang mượn và đã trả) của đúng người gọi, mới nhất
+            trước
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/ban-doc/toi/phat:
+    get:
+      operationId: listMyFines
+      x-owner: member2
+      x-roles: *id007
+      parameters:
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: Khoản phạt của đúng người gọi, chưa thu trước
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/dat-truoc:
+    get:
+      operationId: listReservations
+      x-owner: member2
+      x-roles: *id005
+      parameters:
+      - name: sachId
+        in: query
+        required: false
+        schema: *id002
+      - name: trangThai
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ReservationStatus'
+      - name: tuKhoa
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Mã thẻ, họ tên hoặc nhan đề
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: Hàng đợi cho thủ thư. Mặc định chỉ lượt còn hiệu lực (DANG_GIU
+            trước, rồi DANG_CHO theo thuTu)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      operationId: createReservation
+      x-owner: member2
+      x-roles: *id007
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReservationRequest'
+      responses:
+        '201':
+          description: Đặt trước theo NHAN ĐỀ khi không còn bản RANH + TOT; thuTu
+            = vị trí trong hàng đợi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: SACH_CON_BAN_RANH, DA_CO_DAT_TRUOC, THE_HET_HAN, BAN_DOC_BI_KHOA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/dat-truoc/cua-toi:
+    get:
+      operationId: listMyReservations
+      x-owner: member2
+      x-roles: *id007
+      parameters:
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: 'Lượt đặt của đúng người gọi: DANG_GIU, DANG_CHO, rồi lịch
+            sử. Lượt giữ quá 48 giờ được dọn trước khi đọc'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/dat-truoc/{id}:
+    delete:
+      operationId: cancelReservation
+      x-owner: member2
+      x-roles: *id001
+      parameters:
+      - *id006
+      requestBody: *id008
+      responses:
+        '200':
+          description: Hủy lượt DANG_CHO/DANG_GIU. Hủy lượt DANG_GIU thì bản được
+            nhường ngay cho người kế tiếp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: BAN_DOC hủy lượt của người khác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: DAT_TRUOC_DA_HUY
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/dat-truoc/{id}/nhan:
+    post:
+      operationId: issueReservation
+      x-owner: member2
+      x-roles: *id005
+      parameters:
+      - *id006
+      requestBody: *id008
+      responses:
+        '201':
+          description: 'Phát sách cho lượt DANG_GIU: tạo phiếu mượn trên đúng bản
+            đang giữ, lượt thành DA_NHAN. Kiểm tra lại thẻ, khóa, nợ phạt, giới hạn
+            mượn tại quầy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueReservationResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: DAT_TRUOC_CHUA_GIU, DAT_TRUOC_HET_HAN, DAT_TRUOC_DA_HUY, THE_HET_HAN,
+            BAN_DOC_BI_KHOA, CON_NO_PHAT, VUOT_GIOI_HAN_MUON (lượt vẫn DANG_GIU)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/phat:
+    get:
+      operationId: listFines
+      x-owner: member2
+      x-roles: *id005
+      parameters:
+      - name: daThu
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: banDocId
+        in: query
+        required: false
+        schema: *id002
+      - name: tuKhoa
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Mã thẻ, họ tên hoặc nhan đề
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: Khoản phạt, chưa thu trước
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineListResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/phat/{id}/thu:
+    patch:
+      operationId: collectFine
+      x-owner: member2
+      x-roles: *id005
+      parameters:
+      - *id006
+      requestBody: *id008
+      responses:
+        '200':
+          description: Ghi nhận đã thu tiền phạt (daThu, thuLuc)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: PHAT_DA_THU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/bao-cao/sach-hot:
+    get:
+      operationId: reportHotBooks
+      x-owner: member1
+      x-roles: *id005
+      parameters:
+      - &id010
+        name: tu
+        in: query
+        required: false
+        schema: &id009
+          type: string
+          format: date
+        description: Ngày bắt đầu (YYYY-MM-DD, giờ Việt Nam)
+      - &id011
+        name: den
+        in: query
+        required: false
+        schema: *id009
+        description: Ngày kết thúc (YYYY-MM-DD, giờ Việt Nam)
+      - name: gioiHan
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+      responses:
+        '200':
+          description: Nhan đề mượn nhiều nhất (mặc định 90 ngày gần nhất)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotBooksReportResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/bao-cao/qua-han:
+    get:
+      operationId: reportOverdue
+      x-owner: member1
+      x-roles: *id005
+      parameters:
+      - *id010
+      - *id011
+      responses:
+        '200':
+          description: Tỷ lệ quá hạn và tối đa 20 phiếu quá hạn lâu nhất
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverdueReportResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/bao-cao/chua-muon:
+    get:
+      operationId: reportUnborrowed
+      x-owner: member1
+      x-roles: *id005
+      parameters:
+      - *id003
+      - *id004
+      responses:
+        '200':
+          description: Nhan đề chưa từng được mượn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnborrowedReportResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/bao-cao/tien-phat:
+    get:
+      operationId: reportFines
+      x-owner: member1
+      x-roles: *id005
+      parameters:
+      - *id010
+      - *id011
+      responses:
+        '200':
+          description: Tổng tiền phạt, đã thu, chưa thu và theo tháng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineReportResponse'
+        '400':
+          description: Dữ liệu đầu vào sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/uploads/anh-bia:
+    post:
+      operationId: uploadCover
+      x-owner: member1
+      x-roles: *id005
+      parameters:
+      - name: sachId
+        in: query
+        required: false
+        schema: *id002
+        description: Có thể gửi ở query hoặc trường form sachId (phải trùng nhau)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - tep
+              properties:
+                tep:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG hoặc WebP, tối đa 2 MB
+                sachId: *id002
+              additionalProperties: false
+      responses:
+        '200':
+          description: Lưu ảnh bìa vào Supabase Storage (bucket anh-bia) và cập nhật
+            sach.anhBia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadCoverResponse'
+        '400':
+          description: DU_LIEU_KHONG_HOP_LE hoặc TEP_KHONG_HOP_LE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu/sai/hết JWT hoặc sai đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Không có quyền hoặc tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: TEP_QUA_LON (> 2 MB)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: LUU_TRU_KHONG_SAN_SANG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/internal/jobs/thu-vien:
+    post:
+      operationId: runLibraryJob
+      x-owner: member2
+      security: []
+      parameters:
+      - name: x-job-secret
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+        description: Bằng biến môi trường JOB_SECRET của backend. Không log, không
+          commit.
+      responses:
+        '200':
+          description: Chuyển lượt DANG_GIU quá giuDenLuc sang HET_HAN, giải phóng
+            bản và giữ cho người kế tiếp. GitHub Actions gọi mỗi 10 phút
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+        '401':
+          description: JOB_SECRET_KHONG_HOP_LE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Lỗi hệ thống
           content:
             application/json:
               schema:
@@ -413,7 +1355,7 @@ components:
           type: integer
           minimum: 1
           maximum: 100
-        total: &id005
+        total: &id012
           type: integer
           minimum: 0
       additionalProperties: false
@@ -431,24 +1373,24 @@ components:
       - soBanRanh
       properties:
         id: *id002
-        nhanDe: &id006
+        nhanDe: &id013
           type: string
-        tacGia: &id007
+        tacGia: &id014
           type: string
         phanLoaiId: *id002
-        nxb: &id008
+        nxb: &id015
           type: string
           nullable: true
-        namXb: &id009
+        namXb: &id016
           type: integer
           nullable: true
-        isbn: &id010
+        isbn: &id017
           type: string
           nullable: true
-        anhBia: &id011
+        anhBia: &id018
           type: string
           nullable: true
-        soBanRanh: *id005
+        soBanRanh: *id012
       additionalProperties: false
     BookCopy:
       type: object
@@ -468,7 +1410,7 @@ components:
           type: string
         tinhTrang:
           type: string
-          enum:
+          enum: &id027
           - TOT
           - HONG
           - MAT
@@ -495,14 +1437,14 @@ components:
       - banSach
       properties:
         id: *id002
-        nhanDe: *id006
-        tacGia: *id007
+        nhanDe: *id013
+        tacGia: *id014
         phanLoaiId: *id002
-        nxb: *id008
-        namXb: *id009
-        isbn: *id010
-        anhBia: *id011
-        soBanRanh: *id005
+        nxb: *id015
+        namXb: *id016
+        isbn: *id017
+        anhBia: *id018
+        soBanRanh: *id012
         banSach:
           type: array
           items:
@@ -549,8 +1491,8 @@ components:
         gioiHanMuon:
           type: integer
           minimum: 1
-        soDangMuon: *id005
-        tienPhatConNo: *id005
+        soDangMuon: *id012
+        tienPhatConNo: *id012
       additionalProperties: false
     CreateLoanRequest:
       type: object
@@ -567,24 +1509,48 @@ components:
       - id
       - banDocId
       - banSachId
+      - sachId
       - nhanDe
       - maCaBiet
       - muonLuc
       - hanTra
+      - traLuc
+      - soLanGiaHan
+      - soNgayQuaHan
+      - tienPhat
       - trangThai
       properties:
         id: *id002
         banDocId: *id002
         banSachId: *id002
-        nhanDe:
+        sachId: *id002
+        nhanDe: &id020
           type: string
-        maCaBiet:
+        maCaBiet: &id021
           type: string
-        muonLuc: &id012
+        muonLuc: &id019
           type: string
           format: date-time
-        hanTra: *id012
-        trangThai:
+        hanTra: *id019
+        traLuc: &id022
+          type: string
+          format: date-time
+          nullable: true
+        soLanGiaHan: &id023
+          type: integer
+          minimum: 0
+          maximum: 1
+        soNgayQuaHan: &id024
+          type: integer
+          minimum: 0
+          description: Theo policies.overdueDayRule; phiếu đang mượn tính tới hôm
+            nay
+        tienPhat: &id025
+          type: integer
+          minimum: 0
+          description: 'Đã trả: khoản phạt đã ghi. Đang mượn: tạm tính tới hôm nay
+            theo bieu_phat'
+        trangThai: &id026
           type: string
           enum:
           - DANG_MUON
@@ -663,6 +1629,18 @@ components:
               - VUOT_GIOI_HAN_MUON
               - BAN_SACH_KHONG_SAN_SANG
               - CHUC_NANG_CHUA_TICH_HOP
+              - PHIEU_DA_TRA
+              - GIA_HAN_KHONG_DUOC
+              - SACH_CON_BAN_RANH
+              - DA_CO_DAT_TRUOC
+              - DAT_TRUOC_CHUA_GIU
+              - DAT_TRUOC_HET_HAN
+              - DAT_TRUOC_DA_HUY
+              - PHAT_DA_THU
+              - JOB_SECRET_KHONG_HOP_LE
+              - TEP_KHONG_HOP_LE
+              - TEP_QUA_LON
+              - LUU_TRU_KHONG_SAN_SANG
               - LOI_HE_THONG
             message:
               type: string
@@ -687,5 +1665,494 @@ components:
               type: string
               enum:
               - ok
+          additionalProperties: false
+      additionalProperties: false
+    StaffLoan:
+      type: object
+      required:
+      - id
+      - banDocId
+      - banSachId
+      - sachId
+      - nhanDe
+      - maCaBiet
+      - muonLuc
+      - hanTra
+      - traLuc
+      - soLanGiaHan
+      - soNgayQuaHan
+      - tienPhat
+      - trangThai
+      - maThe
+      - hoTen
+      - viTriKe
+      properties:
+        id: *id002
+        banDocId: *id002
+        banSachId: *id002
+        sachId: *id002
+        nhanDe: *id020
+        maCaBiet: *id021
+        muonLuc: *id019
+        hanTra: *id019
+        traLuc: *id022
+        soLanGiaHan: *id023
+        soNgayQuaHan: *id024
+        tienPhat: *id025
+        trangThai: *id026
+        maThe:
+          type: string
+        hoTen:
+          type: string
+        viTriKe:
+          type: string
+      additionalProperties: false
+    StaffLoanListResponse:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffLoan'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    EmptyRequest:
+      type: object
+      description: Body rỗng {} (có thể bỏ body). Khóa lạ → 400
+      additionalProperties: false
+    ReturnLoanRequest:
+      type: object
+      properties:
+        tinhTrang:
+          type: string
+          enum: *id027
+          default: TOT
+          description: 'HONG/MAT: bản chuyển HONG, không giữ cho người đặt'
+      additionalProperties: false
+    FineTierDetail:
+      type: object
+      required:
+      - tu
+      - den
+      - soNgay
+      - tien
+      properties:
+        tu:
+          type: integer
+          minimum: 1
+        den:
+          type: integer
+          minimum: 1
+        soNgay:
+          type: integer
+          minimum: 1
+        tien: &id028
+          type: integer
+          minimum: 0
+          description: VNĐ, số nguyên
+      additionalProperties: false
+    ReturnedFine:
+      type: object
+      required:
+      - id
+      - soNgayQuaHan
+      - soTien
+      - daThu
+      - thuLuc
+      - chiTiet
+      properties:
+        id: *id002
+        soNgayQuaHan:
+          type: integer
+          minimum: 1
+        soTien: *id028
+        daThu:
+          type: boolean
+        thuLuc: *id022
+        chiTiet:
+          type: array
+          items:
+            $ref: '#/components/schemas/FineTierDetail'
+          description: Từng bậc của biểu phạt; tổng tien = soTien
+      additionalProperties: false
+    HoldInfo:
+      type: object
+      required:
+      - datTruocId
+      - banDocId
+      - maThe
+      - hoTen
+      - giuDenLuc
+      properties:
+        datTruocId: *id002
+        banDocId: *id002
+        maThe:
+          type: string
+        hoTen:
+          type: string
+        giuDenLuc: *id019
+      additionalProperties: false
+    ReturnLoanResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - phieu
+          - phat
+          - giuCho
+          properties:
+            phieu:
+              $ref: '#/components/schemas/StaffLoan'
+            phat:
+              allOf:
+              - $ref: '#/components/schemas/ReturnedFine'
+              nullable: true
+              description: null khi trả đúng hạn
+            giuCho:
+              allOf:
+              - $ref: '#/components/schemas/HoldInfo'
+              nullable: true
+              description: null khi không ai chờ hoặc bản không TOT
+          additionalProperties: false
+      additionalProperties: false
+    ReservationStatus:
+      type: string
+      enum:
+      - DANG_CHO
+      - DANG_GIU
+      - DA_NHAN
+      - HET_HAN
+      - DA_HUY
+    CreateReservationRequest:
+      type: object
+      required:
+      - sachId
+      properties:
+        sachId: *id002
+      additionalProperties: false
+    Reservation:
+      type: object
+      required:
+      - id
+      - sachId
+      - nhanDe
+      - tacGia
+      - banDocId
+      - maThe
+      - hoTen
+      - thuTu
+      - trangThai
+      - datLuc
+      - giuDenLuc
+      - banSachId
+      - maCaBiet
+      - viTriKe
+      - coTheHuy
+      properties:
+        id: *id002
+        sachId: *id002
+        nhanDe:
+          type: string
+        tacGia:
+          type: string
+        banDocId: *id002
+        maThe:
+          type: string
+        hoTen:
+          type: string
+        thuTu:
+          type: integer
+          minimum: 0
+          description: Vị trí trong hàng đợi (1 = đầu); 0 nếu không DANG_CHO
+        trangThai:
+          $ref: '#/components/schemas/ReservationStatus'
+        datLuc: *id019
+        giuDenLuc:
+          type: string
+          format: date-time
+          nullable: true
+          description: Có khi đã được giữ bản (DANG_GIU trở đi)
+        banSachId:
+          type: string
+          format: uuid
+          nullable: true
+        maCaBiet: &id029
+          type: string
+          nullable: true
+        viTriKe: *id029
+        coTheHuy:
+          type: boolean
+      additionalProperties: false
+    ReservationResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Reservation'
+      additionalProperties: false
+    ReservationListResponse:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reservation'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    IssueReservationResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - phieuMuon
+          - datTruoc
+          properties:
+            phieuMuon:
+              $ref: '#/components/schemas/Loan'
+            datTruoc:
+              $ref: '#/components/schemas/Reservation'
+          additionalProperties: false
+      additionalProperties: false
+    Fine:
+      type: object
+      required:
+      - id
+      - phieuMuonId
+      - banDocId
+      - maThe
+      - hoTen
+      - nhanDe
+      - maCaBiet
+      - soNgayQuaHan
+      - soTien
+      - daThu
+      - thuLuc
+      - hanTra
+      - traLuc
+      properties:
+        id: *id002
+        phieuMuonId: *id002
+        banDocId: *id002
+        maThe:
+          type: string
+        hoTen:
+          type: string
+        nhanDe:
+          type: string
+        maCaBiet:
+          type: string
+        soNgayQuaHan:
+          type: integer
+          minimum: 1
+        soTien: *id028
+        daThu:
+          type: boolean
+        thuLuc: *id022
+        hanTra: *id019
+        traLuc: *id022
+      additionalProperties: false
+    FineResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Fine'
+      additionalProperties: false
+    FineListResponse:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fine'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    JobResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - hetGiu
+          - giuChoMoi
+          - luc
+          properties:
+            hetGiu: *id012
+            giuChoMoi: *id012
+            luc: *id019
+          additionalProperties: false
+      additionalProperties: false
+    HotBooksReportResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - sachId
+            - nhanDe
+            - tacGia
+            - soLuotMuon
+            properties:
+              sachId: *id002
+              nhanDe:
+                type: string
+              tacGia:
+                type: string
+              soLuotMuon:
+                type: integer
+                minimum: 1
+            additionalProperties: false
+      additionalProperties: false
+    OverdueReportResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - tongPhieu
+          - soQuaHan
+          - tyLeQuaHan
+          - soDangMuon
+          - dsQuaHan
+          properties:
+            tongPhieu: *id012
+            soQuaHan: *id012
+            tyLeQuaHan:
+              type: number
+              minimum: 0
+              maximum: 1
+            soDangMuon: *id012
+            dsQuaHan:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                required:
+                - phieuMuonId
+                - nhanDe
+                - maThe
+                - hoTen
+                - hanTra
+                - soNgayQuaHan
+                - tienPhatDuKien
+                properties:
+                  phieuMuonId: *id002
+                  nhanDe:
+                    type: string
+                  maThe:
+                    type: string
+                  hoTen:
+                    type: string
+                  hanTra: *id019
+                  soNgayQuaHan:
+                    type: integer
+                    minimum: 1
+                  tienPhatDuKien: *id028
+                additionalProperties: false
+          additionalProperties: false
+      additionalProperties: false
+    UnborrowedReportResponse:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - sachId
+            - nhanDe
+            - tacGia
+            - soBan
+            properties:
+              sachId: *id002
+              nhanDe:
+                type: string
+              tacGia:
+                type: string
+              soBan: *id012
+            additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    FineReportResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - tongPhat
+          - daThu
+          - chuaThu
+          - soPhat
+          - theoThang
+          properties:
+            tongPhat: *id028
+            daThu: *id028
+            chuaThu: *id028
+            soPhat: *id012
+            theoThang:
+              type: array
+              maxItems: 24
+              items:
+                type: object
+                required:
+                - thang
+                - soTien
+                properties:
+                  thang:
+                    type: string
+                    pattern: ^\d{4}-\d{2}$
+                  soTien: *id028
+                additionalProperties: false
+          additionalProperties: false
+      additionalProperties: false
+    UploadCoverResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          required:
+          - sachId
+          - anhBia
+          properties:
+            sachId: *id002
+            anhBia:
+              type: string
+              format: uri
           additionalProperties: false
       additionalProperties: false

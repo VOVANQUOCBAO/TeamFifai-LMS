@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "a920ae3f-74dd-43d8-b6a2-9cb0f21e370a",
+    "phieuMuonId": "7a000000-0000-4000-8000-000000000001",
+    "banDocId": "6a000000-0000-4000-8000-000000000016",
+    "maThe": "BD0016",
+    "hoTen": "Vũ Minh Anh",
+    "nhanDe": "Tra cứu di sản — Nhập môn",
+    "maCaBiet": "BS0316",
+    "soNgayQuaHan": 12,
+    "soTien": 37000,
+    "daThu": true,
+    "thuLuc": "2026-12-05T12:51:04Z",
+    "hanTra": "2026-11-23T01:40:00Z",
+    "traLuc": "2026-12-05T12:51:04Z"
+  }
+}

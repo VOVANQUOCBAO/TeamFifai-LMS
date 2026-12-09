@@ -7,13 +7,16 @@
     "start": "node src/index.js",
     "db:schema": "node scripts/database.js schema",
     "db:seed": "node scripts/database.js seed",
-    "test": "node --test --test-concurrency=1 tests/integration/platform.test.js tests/integration/loans.test.js"
+    "db:seed:platform": "node scripts/database.js seed:platform",
+    "db:seed:all": "node scripts/database.js seed:all",
+    "test": "node --test --test-concurrency=1 tests/integration/platform.test.js tests/integration/loans.test.js tests/integration/circulation.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
     "pg": "^8.16.3"
   }
 }

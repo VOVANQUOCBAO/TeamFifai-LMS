@@ -1,122 +1,149 @@
 package com.teamfifai.libraryadmin.ui.loans;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.graphics.Color;
-import android.view.View;
-import android.widget.*;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import com.teamfifai.libraryadmin.data.demo.DemoAdminData;
+import android.view.MenuItem;
 
-public class LoansActivity extends AppCompatActivity {
-    private LinearLayout list;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModelProvider;
 
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density);
-    }
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.gson.Gson;
+import com.teamfifai.libraryadmin.R;
+import com.teamfifai.libraryadmin.data.dto.LoanDto;
+import com.teamfifai.libraryadmin.ui.common.ListScreen;
+import com.teamfifai.libraryadmin.ui.common.Notice;
+import com.teamfifai.libraryadmin.ui.common.PagedListViewModel;
+import com.teamfifai.libraryadmin.ui.common.StaffActivity;
+import com.teamfifai.libraryadmin.ui.common.Ui;
+import com.teamfifai.libraryadmin.ui.reservations.ReservationsActivity;
+import com.teamfifai.libraryadmin.util.FinePolicy;
+import com.teamfifai.libraryadmin.util.Formatters;
 
-    private TextView text(String value, int size) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(Color.rgb(35, 48, 75));
-        t.setPadding(0, dp(6), 0, dp(6));
-        return t;
-    }
+/**
+ * Màn 4: danh sách phiếu mượn (RecyclerView + LoanAdapter), lọc Tất cả / Đang mượn / Quá hạn / Đã trả,
+ * tìm theo mã thẻ, họ tên, mã cá biệt, nhan đề. Chạm một phiếu → chi tiết với Nhận trả, Gia hạn, Hàng đợi.
+ */
+public class LoansActivity extends StaffActivity {
+    /** Bộ lọc mở sẵn, ví dụ QUA_HAN khi bấm ô "Quá hạn" ở trang chủ. */
+    public static final String EXTRA_FILTER = "filter";
+
+    private LoansViewModel viewModel;
+    private LoanAdapter adapter;
+    private ListScreen screen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!requireStaffSession()) return;
+        setContentView(R.layout.activity_list);
+        bindDemoBanner();
+        setTitle(R.string.loans_title);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
-        root.setBackgroundColor(Color.rgb(245, 246, 250));
+        viewModel = new ViewModelProvider(this).get(LoansViewModel.class);
+        viewModel.start(getIntent().getStringExtra(EXTRA_FILTER), null);
+        PagedListViewModel.State<LoanDto> s = viewModel.state().getValue();
 
-        root.addView(text("QUẢN LÝ MƯỢN / TRẢ", 23));
-        root.addView(text("Theo dõi phiếu mượn và tình trạng sách", 14));
+        screen = new ListScreen(this);
+        adapter = new LoanAdapter(this::showDetail);
+        screen.setup(adapter, viewModel::loadMore, viewModel::refresh);
+        screen.addChip("Tất cả", null, s.filter, viewModel::setFilter);
+        screen.addChip("Đang mượn", "DANG_MUON", s.filter, viewModel::setFilter);
+        screen.addChip("Quá hạn", "QUA_HAN", s.filter, viewModel::setFilter);
+        screen.addChip("Đã trả", "DA_TRA", s.filter, viewModel::setFilter);
+        screen.enableSearch("Mã thẻ, họ tên, mã cá biệt, nhan đề", s.keyword, viewModel::search);
 
-        Button add = new Button(this);
-        add.setText("Tạo phiếu mượn");
-        root.addView(add);
-        add.setOnClickListener(v -> showAddDialog());
-
-        ScrollView scroll = new ScrollView(this);
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        setContentView(root);
-        render();
+        viewModel.state().observe(this, this::render);
+        viewModel.notices().observe(this, event -> {
+            Notice n = event.take();
+            if (n == null) return;
+            if (n.error != null && handleAuthError(n.error)) return;
+            Ui.snack(this, n.text);
+        });
     }
 
-    private void showAddDialog() {
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(20), 0, dp(20), 0);
-
-        EditText reader = new EditText(this);
-        reader.setHint("Tên bạn đọc");
-        form.addView(reader);
-
-        EditText book = new EditText(this);
-        book.setHint("Tên sách");
-        form.addView(book);
-
-        new AlertDialog.Builder(this)
-            .setTitle("Tạo phiếu mượn")
-            .setView(form)
-            .setNegativeButton("Hủy", null)
-            .setPositiveButton("Tạo", (dialog, which) -> {
-                String r = reader.getText().toString().trim();
-                String b = book.getText().toString().trim();
-
-                if (r.isEmpty() || b.isEmpty()) {
-                    Toast.makeText(this, "Vui lòng nhập đủ thông tin", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                DemoAdminData.loans.add(
-                    new DemoAdminData.Loan(r, b, "20/11/2026", "Đang mượn")
-                );
-                render();
-                Toast.makeText(this, "Đã tạo phiếu mượn demo", Toast.LENGTH_SHORT).show();
-            })
-            .show();
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Quay lại từ màn Nhận trả / Hàng đợi: lấy lại từ backend, không tự sửa trên UI.
+        viewModel.refresh();
     }
 
-    private void render() {
-        list.removeAllViews();
+    private void render(PagedListViewModel.State<LoanDto> s) {
+        if (s.error != null && handleAuthError(s.error)) return;
+        adapter.submit(s.items);
+        boolean filtered = s.filter != null || !s.keyword.isEmpty();
+        screen.render(s, filtered ? "Không có phiếu phù hợp bộ lọc." : "Chưa có phiếu nào.",
+            "Hiển thị " + s.items.size() + "/" + s.total + " phiếu · chạm để xem chi tiết");
+    }
 
-        for (int i = 0; i < DemoAdminData.loans.size(); i++) {
-            final DemoAdminData.Loan loan = DemoAdminData.loans.get(i);
-
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(10), dp(14), dp(10));
-            card.setBackgroundColor(Color.WHITE);
-
-            card.addView(text("Bạn đọc: " + loan.reader, 16));
-            card.addView(text("Sách: " + loan.book, 15));
-            card.addView(text("Ngày mượn: " + loan.date, 14));
-            card.addView(text("Trạng thái: " + loan.status, 14));
-
-            if ("Đang mượn".equals(loan.status)) {
-                Button returned = new Button(this);
-                returned.setText("Xác nhận trả sách");
-                card.addView(returned);
-                returned.setOnClickListener(v -> {
-                    loan.status = "Đã trả";
-                    render();
-                    Toast.makeText(this, "Đã cập nhật trả sách", Toast.LENGTH_SHORT).show();
-                });
+    private void showDetail(LoanDto loan) {
+        StringBuilder text = new StringBuilder()
+            .append("Bạn đọc: ").append(loan.readerLabel())
+            .append("\nBản: ").append(loan.maCaBiet).append(loan.viTriKe == null ? "" : " · kệ " + loan.viTriKe)
+            .append("\nMượn lúc: ").append(Formatters.vnDateTime(loan.muonLuc))
+            .append("\nHạn trả: ").append(Formatters.vnDateTime(loan.hanTra))
+            .append("\nSố lần gia hạn: ").append(loan.soLanGiaHan).append("/").append(FinePolicy.MAX_RENEWALS);
+        if (loan.isOpen()) {
+            text.append("\nTrạng thái: ").append(loan.isOverdue() ? "Quá hạn " + loan.soNgayQuaHan + " ngày" : "Đang mượn");
+            if (loan.tienPhat > 0) {
+                text.append("\nPhạt tạm tính tới hôm nay: ").append(FinePolicy.explain(loan.soNgayQuaHan,
+                    FinePolicy.breakdown(loan.soNgayQuaHan), loan.tienPhat));
             }
-
-            LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(-1, -2);
-            params.bottomMargin = dp(12);
-            list.addView(card, params);
+        } else {
+            text.append("\nĐã trả lúc: ").append(Formatters.vnDateTime(loan.traLuc));
+            if (loan.tienPhat > 0) {
+                text.append("\nPhạt: ").append(Formatters.vnd(loan.tienPhat))
+                    .append(" (quá hạn ").append(loan.soNgayQuaHan).append(" ngày)");
+            }
         }
+        if (loan.isOpen() && !loan.mayRenew(FinePolicy.MAX_RENEWALS)) {
+            text.append("\n\nKhông gia hạn được: ").append(loan.isOverdue()
+                ? "phiếu đã quá hạn." : "đã gia hạn tối đa " + FinePolicy.MAX_RENEWALS + " lần.");
+        }
+
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
+            .setTitle(loan.nhanDe)
+            .setMessage(text)
+            .setNegativeButton("Hàng đợi", (d, w) -> openQueue(loan));
+        if (loan.isOpen()) {
+            dialog.setPositiveButton("Nhận trả", (d, w) -> openReturn(loan));
+            if (loan.mayRenew(FinePolicy.MAX_RENEWALS)) {
+                dialog.setNeutralButton("Gia hạn", (d, w) -> confirmRenew(loan));
+            }
+        } else {
+            dialog.setPositiveButton("Đóng", null);
+        }
+        dialog.show();
+    }
+
+    private void confirmRenew(LoanDto loan) {
+        Ui.confirm(this, "Gia hạn phiếu",
+            "Gia hạn “" + loan.nhanDe + "” (bản " + loan.maCaBiet + ") cho " + loan.readerLabel()
+                + " thêm " + FinePolicy.RENEW_EXTRA_DAYS + " ngày?\nMáy chủ sẽ từ chối nếu có người đang đặt trước nhan đề này.",
+            "Gia hạn", () -> viewModel.renew(loan));
+    }
+
+    private void openReturn(LoanDto loan) {
+        Intent intent = new Intent(this, ReturnActivity.class);
+        intent.putExtra(ReturnActivity.EXTRA_LOAN_JSON, new Gson().toJson(loan));
+        startActivity(intent);
+    }
+
+    private void openQueue(LoanDto loan) {
+        Intent intent = new Intent(this, ReservationsActivity.class);
+        intent.putExtra(ReservationsActivity.EXTRA_SACH_ID, loan.sachId);
+        intent.putExtra(ReservationsActivity.EXTRA_NHAN_DE, loan.nhanDe);
+        startActivity(intent);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

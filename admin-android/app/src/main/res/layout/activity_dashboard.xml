@@ -1,142 +1,99 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trang chủ sau đăng nhập: ba chỉ số nhanh và các chức năng theo vai trò. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-  android:layout_width="match_parent"
-  android:layout_height="match_parent"
-  android:background="#F5F6FA">
-
-  <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:layout_height="match_parent">
 
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="TEAMFIFAI"
-      android:textColor="#263B80"
-      android:textSize="26sp"
-      android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="4dp"
-      android:text="HỆ THỐNG QUẢN LÝ THƯ VIỆN"
-      android:textColor="#666666"
-      android:textSize="13sp" />
+        <TextView
+            android:id="@+id/demoBanner"
+            style="@style/DemoBanner" />
 
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="28dp"
-      android:text="Xin chào!"
-      android:textColor="#222222"
-      android:textSize="24sp"
-      android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
-      android:text="Chọn chức năng quản lý bên dưới"
-      android:textColor="#777777"
-      android:textSize="14sp" />
+            <TextView
+                android:id="@+id/txtHello"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="28dp"
-      android:text="QUẢN LÝ THƯ VIỆN"
-      android:textColor="#263B80"
-      android:textSize="16sp"
-      android:textStyle="bold" />
+            <TextView
+                android:id="@+id/txtRole"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/muted" />
 
-    <GridLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="12dp"
-      android:columnCount="2">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-      <TextView
-        android:id="@+id/btnBooks"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="📚&#10;Quản lý sách"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/kpiLoans"
+                    style="@style/KpiBox"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+                    <TextView android:id="@+id/txtKpiLoans" style="@style/KpiValue" android:text="—" />
+                    <TextView style="@style/KpiLabel" android:text="@string/kpi_open_loans" />
+                </LinearLayout>
 
-      <TextView
-        android:id="@+id/btnCategories"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="📂&#10;Danh mục"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/kpiOverdue"
+                    style="@style/KpiBox"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+                    <TextView android:id="@+id/txtKpiOverdue" style="@style/KpiValue" android:text="—" />
+                    <TextView style="@style/KpiLabel" android:text="@string/kpi_overdue_count" />
+                </LinearLayout>
 
-      <TextView
-        android:id="@+id/btnReaders"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="👥&#10;Bạn đọc"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+                <LinearLayout
+                    android:id="@+id/kpiFines"
+                    style="@style/KpiBox">
+                    <TextView android:id="@+id/txtKpiFines" style="@style/KpiValue" android:text="—" />
+                    <TextView style="@style/KpiLabel" android:text="@string/kpi_fine_unpaid" />
+                </LinearLayout>
+            </LinearLayout>
 
-      <TextView
-        android:id="@+id/btnLoans"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="📖&#10;Mượn / Trả"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+            <TextView
+                android:id="@+id/txtKpiNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
 
-      <TextView
-        android:id="@+id/btnFines"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="💰&#10;Quản lý phạt"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/functions" />
 
-      <TextView
-        android:id="@+id/btnReports"
-        android:layout_width="0dp"
-        android:layout_height="110dp"
-        android:layout_columnWeight="1"
-        android:layout_margin="6dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
-        android:text="📊&#10;Báo cáo"
-        android:textColor="#263B80"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+            <LinearLayout
+                android:id="@+id/tiles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
 
-    </GridLayout>
-
-  </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/role_note"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
 </ScrollView>
