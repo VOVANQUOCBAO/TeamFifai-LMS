@@ -34,11 +34,16 @@ Mục tiêu tuần 13: hai app gọi API thật, demo được luồng nghiệp 
 | BAN_DOC: `/ban-doc/toi/dang-muon`, `/lich-su`, `/phat`, `/dat-truoc/cua-toi` | 200 |
 | Phạt tạm tính trên phiếu quá hạn | 1, 2, 3, 16 ngày → 2.000, 4.000, 6.000, 57.000đ, khớp biểu phạt |
 
+### Luồng demo 8 bước qua API trên bản deploy (15/12/2026)
+
+26/26 kiểm tra đạt, sau khi nạp dữ liệu cuối kỳ. Chi tiết và ID: [bằng chứng](../testing/evidence/p2/demo-api-live-2026-12-15.md). Đây là gọi thẳng API, **chưa phải** thao tác trên giao diện hai app.
+
 ## 3. Còn mở
 
-- Nạp seed cuối kỳ (`db:seed:all`) lên Supabase. DB deploy hiện vẫn là seed tuần 11 (20 nhan đề, 7 phiếu, 0 đặt trước) nên báo cáo trên bản deploy còn mỏng.
-- Chạy luồng demo đầy đủ trên hai app với bản deploy, chụp ảnh minh chứng live.
-- Gộp `member2/integration` vào `main` và gắn tag `week13-demo` (sau khi demo live đạt). Workflow job 10 phút chỉ chạy khi đã có trên `main`; cần GitHub Secrets `API_URL`, `JOB_SECRET` và `JOB_SECRET` trên Render.
+- Chạy luồng demo trên giao diện hai app với bản deploy, chụp ảnh minh chứng live.
+- Ảnh bìa: đặt `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` trên Render, tạo bucket `anh-bia`.
+- Gắn tag `week13-demo` trên `main` sau khi demo trên app đạt.
+- Điền tên và tỷ lệ trong `docs/OWNERSHIP.md`, `docs/planning/assignment.md`; APK và video trong `docs/submission/artifacts.md`.
 
 ## 4. Luồng demo đề xuất
 
