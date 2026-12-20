@@ -1,9 +1,12 @@
 package com.teamfifai.libraryadmin.data.api;
 
+import com.teamfifai.libraryadmin.data.dto.BookCopyDto;
 import com.teamfifai.libraryadmin.data.dto.BookDetailDto;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
+import com.teamfifai.libraryadmin.data.dto.CategoryDto;
 import com.teamfifai.libraryadmin.data.dto.CreateLoanRequestDto;
 import com.teamfifai.libraryadmin.data.dto.DataResponse;
+import com.teamfifai.libraryadmin.data.dto.DeletedDto;
 import com.teamfifai.libraryadmin.data.dto.FineDto;
 import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
 import com.teamfifai.libraryadmin.data.dto.LoanDto;
@@ -20,6 +23,7 @@ import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
 import retrofit2.http.PATCH;
@@ -88,6 +92,47 @@ public interface LibraryApi {
 
     @PATCH("phat/{id}/thu")
     Call<DataResponse<FineDto>> collectFine(@Path("id") String phatId, @Body Map<String, String> body);
+
+    // ---- Tuần 15: quản lý danh mục. Form gửi các trường đã nhập (Map). ----
+
+    @GET("phan-loai")
+    Call<DataResponse<List<CategoryDto>>> listCategories();
+
+    @POST("phan-loai")
+    Call<DataResponse<CategoryDto>> createCategory(@Body Map<String, Object> body);
+
+    @PATCH("phan-loai/{id}")
+    Call<DataResponse<CategoryDto>> updateCategory(@Path("id") String id, @Body Map<String, Object> body);
+
+    @DELETE("phan-loai/{id}")
+    Call<DataResponse<DeletedDto>> deleteCategory(@Path("id") String id);
+
+    @POST("sach")
+    Call<DataResponse<BookDetailDto>> createBook(@Body Map<String, Object> body);
+
+    @PATCH("sach/{id}")
+    Call<DataResponse<BookDetailDto>> updateBook(@Path("id") String id, @Body Map<String, Object> body);
+
+    @DELETE("sach/{id}")
+    Call<DataResponse<DeletedDto>> deleteBook(@Path("id") String id);
+
+    @POST("sach/{id}/ban-sach")
+    Call<DataResponse<BookCopyDto>> createCopy(@Path("id") String sachId, @Body Map<String, Object> body);
+
+    @PATCH("ban-sach/{id}")
+    Call<DataResponse<BookCopyDto>> updateCopy(@Path("id") String id, @Body Map<String, Object> body);
+
+    @DELETE("ban-sach/{id}")
+    Call<DataResponse<DeletedDto>> deleteCopy(@Path("id") String id);
+
+    @POST("ban-doc")
+    Call<DataResponse<ReaderDto>> createReader(@Body Map<String, Object> body);
+
+    @PATCH("ban-doc/{id}")
+    Call<DataResponse<ReaderDto>> updateReader(@Path("id") String id, @Body Map<String, Object> body);
+
+    @DELETE("ban-doc/{id}")
+    Call<DataResponse<DeletedDto>> deleteReader(@Path("id") String id);
 
     // ---- Tuần 13: báo cáo (người 1) ----
 

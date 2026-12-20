@@ -16,6 +16,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.teamfifai.libraryadmin.R;
@@ -101,6 +102,16 @@ public final class ListScreen {
         chip.setOnCheckedChangeListener((button, checked) -> {
             if (checked) onSelect.accept(value);
         });
+    }
+
+    /** Nút thêm mới ở góc dưới; chừa khoảng trống cuối danh sách để không che nút của dòng cuối. */
+    public void enableAdd(String label, Runnable onAdd) {
+        ExtendedFloatingActionButton add = activity.findViewById(R.id.btnAdd);
+        add.setText(label);
+        add.setVisibility(View.VISIBLE);
+        add.setOnClickListener(v -> onAdd.run());
+        int side = recycler.getPaddingLeft();
+        recycler.setPadding(side, side, side, Math.round(88 * activity.getResources().getDisplayMetrics().density));
     }
 
     public void render(PagedListViewModel.State<?> s, String emptyText, String summary) {

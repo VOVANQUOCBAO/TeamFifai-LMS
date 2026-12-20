@@ -5,10 +5,13 @@ import android.util.Log;
 
 import com.google.gson.Gson;
 import com.teamfifai.libraryadmin.data.api.LibraryApi;
+import com.teamfifai.libraryadmin.data.dto.BookCopyDto;
 import com.teamfifai.libraryadmin.data.dto.BookDetailDto;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
+import com.teamfifai.libraryadmin.data.dto.CategoryDto;
 import com.teamfifai.libraryadmin.data.dto.CreateLoanRequestDto;
 import com.teamfifai.libraryadmin.data.dto.DataResponse;
+import com.teamfifai.libraryadmin.data.dto.DeletedDto;
 import com.teamfifai.libraryadmin.data.dto.ErrorResponseDto;
 import com.teamfifai.libraryadmin.data.dto.FineDto;
 import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
@@ -157,6 +160,51 @@ public class LiveLibraryRepository implements LibraryRepository {
     @Override
     public void reportFines(String tu, String den, Callback<ReportDtos.Fines> callback) {
         api.reportFines(tu, den).enqueue(data(callback));
+    }
+
+    @Override
+    public void listCategories(Callback<List<CategoryDto>> callback) {
+        api.listCategories().enqueue(data(callback));
+    }
+
+    @Override
+    public void saveCategory(String id, Map<String, Object> body, Callback<CategoryDto> callback) {
+        (id == null ? api.createCategory(body) : api.updateCategory(id, body)).enqueue(data(callback));
+    }
+
+    @Override
+    public void deleteCategory(String id, Callback<DeletedDto> callback) {
+        api.deleteCategory(id).enqueue(data(callback));
+    }
+
+    @Override
+    public void saveBook(String id, Map<String, Object> body, Callback<BookDetailDto> callback) {
+        (id == null ? api.createBook(body) : api.updateBook(id, body)).enqueue(data(callback));
+    }
+
+    @Override
+    public void deleteBook(String id, Callback<DeletedDto> callback) {
+        api.deleteBook(id).enqueue(data(callback));
+    }
+
+    @Override
+    public void saveCopy(String sachId, String id, Map<String, Object> body, Callback<BookCopyDto> callback) {
+        (id == null ? api.createCopy(sachId, body) : api.updateCopy(id, body)).enqueue(data(callback));
+    }
+
+    @Override
+    public void deleteCopy(String id, Callback<DeletedDto> callback) {
+        api.deleteCopy(id).enqueue(data(callback));
+    }
+
+    @Override
+    public void saveReader(String id, Map<String, Object> body, Callback<ReaderDto> callback) {
+        (id == null ? api.createReader(body) : api.updateReader(id, body)).enqueue(data(callback));
+    }
+
+    @Override
+    public void deleteReader(String id, Callback<DeletedDto> callback) {
+        api.deleteReader(id).enqueue(data(callback));
     }
 
     private static String blankToNull(String value) {

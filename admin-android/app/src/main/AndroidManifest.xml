@@ -41,8 +41,14 @@
         <activity android:name=".ui.fines.FinesActivity" android:exported="false" />
         <activity android:name=".ui.reports.ReportsActivity" android:exported="false" />
 
-        <!-- Màn mẫu dữ liệu cục bộ (chỉ ADMIN thấy, ghi rõ "mẫu"); không gọi backend -->
+        <!-- Tuần 15: quản lý danh mục, gọi API thật -->
         <activity android:name=".ui.catalog.categories.CategoriesActivity" android:exported="false" />
+        <activity android:name=".ui.catalog.categories.CategoryFormActivity" android:exported="false" />
+        <activity android:name=".ui.catalog.manage.ManageBooksActivity" android:exported="false" />
+        <activity android:name=".ui.catalog.manage.BookFormActivity" android:exported="false" />
+        <activity android:name=".ui.catalog.manage.CopiesActivity" android:exported="false" />
+        <activity android:name=".ui.catalog.manage.CopyFormActivity" android:exported="false" />
         <activity android:name=".ui.readers.ReadersActivity" android:exported="false" />
+        <activity android:name=".ui.readers.ReaderFormActivity" android:exported="false" />
     </application>
 </manifest>
