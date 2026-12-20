@@ -14,6 +14,8 @@ import androidx.annotation.NonNull;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.teamfifai.libraryadmin.R;
 import com.teamfifai.libraryadmin.config.AppConfig;
+import com.teamfifai.libraryadmin.data.dto.LoanDto;
+import com.teamfifai.libraryadmin.data.dto.PageResponse;
 import com.teamfifai.libraryadmin.data.dto.ReportDtos;
 import com.teamfifai.libraryadmin.data.repository.AppError;
 import com.teamfifai.libraryadmin.data.repository.LibraryRepository;
@@ -94,7 +96,6 @@ public class DashboardActivity extends StaffActivity {
             @Override
             public void onSuccess(ReportDtos.Overdue o) {
                 setText(R.id.txtKpiLoans, String.valueOf(o.soDangMuon));
-                setText(R.id.txtKpiOverdue, String.valueOf(o.soQuaHan));
                 txtKpiNote.setText("Chạm ô số liệu để mở danh sách tương ứng.");
             }
 
@@ -102,6 +103,18 @@ public class DashboardActivity extends StaffActivity {
             public void onError(AppError error) {
                 if (handleAuthError(error)) return;
                 txtKpiNote.setText("Chưa tải được số liệu: " + error.userMessage());
+            }
+        });
+        // Báo cáo quá hạn đếm cả phiếu đã trả trễ; ô này chỉ đếm phiếu đang quá hạn, khớp danh sách mở ra khi chạm.
+        repository.listLoans("QUA_HAN", null, 1, 1, new LibraryRepository.Callback<PageResponse<LoanDto>>() {
+            @Override
+            public void onSuccess(PageResponse<LoanDto> p) {
+                setText(R.id.txtKpiOverdue, String.valueOf(p.meta.total));
+            }
+
+            @Override
+            public void onError(AppError error) {
+                handleAuthError(error);
             }
         });
         repository.reportFines(null, null, new LibraryRepository.Callback<ReportDtos.Fines>() {
