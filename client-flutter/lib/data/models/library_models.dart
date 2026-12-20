@@ -22,6 +22,14 @@ class LoginResult {
   Json toJson() => {'token': token, 'nguoiDung': nguoiDung.toJson()};
 }
 
+class Category {
+  final String id, ma, ten;
+  Category.fromJson(Json j)
+    : id = j['id'] as String,
+      ma = j['ma'] as String,
+      ten = j['ten'] as String;
+}
+
 class Book {
   final String id, nhanDe, tacGia, phanLoaiId;
   final String? nxb, isbn, anhBia;
