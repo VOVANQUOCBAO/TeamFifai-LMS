@@ -4,9 +4,9 @@
 
 **Sprint số:** 4 (tuần 14–15) **Từ ngày:** 07/12/2026 **Đến ngày:** 21/12/2026
 
-**Thời gian họp:** ……h…… ngày ……/……/2026 **Hình thức:** online (buổi Lab A15)
+**Thời gian họp:** 8h00 ngày 27/12/2026 (Chủ nhật) **Hình thức:** online
 
-**Có mặt:** …………………………………………… **Vắng:** ……………………………………
+**Có mặt:** Võ Văn Quốc Bảo, Nguyễn Đức Quang, Võ Anh Lộc, Huỳnh Triệu Hào (4/4) **Vắng:** không
 
 > Số liệu trong biên bản lấy từ nhánh `main` ngày 21/12/2026 (commit `f5ea07e`). Phần để trống điền tại buổi họp.
 
@@ -50,7 +50,7 @@ Cam kết lấy từ mục "Còn mở" của [tích hợp tuần 13](integration
 | Chỉ số | Giá trị |
 |---|---|
 | Số commit của cả nhóm trong sprint (07/12–21/12, trên `main`) | 11, trong đó 9 commit thường và 2 commit merge |
-| Số commit của từng người trong sprint | Bảo (P2): 9 / Quang (P1): 0 / Lộc (P3): 0 / Hào (P4): 0 |
+| Số commit của từng người trong sprint | Bảo: 9 / Quang: 0 / Lộc: 0 / Hào: 0 |
 | Số commit toàn kỳ, không tính merge (đề yêu cầu ≥ 15) | Bảo: 33 / Hào: 24 / Lộc: 14 / Quang: 11 |
 | Số Pull Request đã merge (toàn kỳ) | 8, đều của Lộc ở tuần 9–11. Sprint này: 0, các nhánh được gộp trực tiếp |
 | Số issue đang mở | 0 |
@@ -89,8 +89,8 @@ Cam kết lấy từ mục "Còn mở" của [tích hợp tuần 13](integration
 |---|---|---|
 | Võ Văn Quốc Bảo (P2) | | |
 | Nguyễn Đức Quang (P1) | | |
-| Lộc (P3) | | |
-| Hào (P4) | | |
+| Võ Anh Lộc (P3) | | |
+| Huỳnh Triệu Hào (P4) | | |
 
 ---
 
