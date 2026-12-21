@@ -1,7 +1,10 @@
 package com.teamfifai.libraryadmin.data.repository;
 
+import com.teamfifai.libraryadmin.data.dto.BookCopyDto;
 import com.teamfifai.libraryadmin.data.dto.BookDetailDto;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
+import com.teamfifai.libraryadmin.data.dto.CategoryDto;
+import com.teamfifai.libraryadmin.data.dto.DeletedDto;
 import com.teamfifai.libraryadmin.data.dto.FineDto;
 import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
 import com.teamfifai.libraryadmin.data.dto.LoanDto;
@@ -13,6 +16,7 @@ import com.teamfifai.libraryadmin.data.dto.ReservationDto;
 import com.teamfifai.libraryadmin.data.dto.ReturnResultDto;
 
 import java.util.List;
+import java.util.Map;
 
 /** Activity chỉ biết interface này; mock và live là hai cài đặt thay thế được. */
 public interface LibraryRepository {
@@ -64,4 +68,24 @@ public interface LibraryRepository {
     void reportUnborrowed(int page, int pageSize, Callback<PageResponse<ReportDtos.Unborrowed>> callback);
 
     void reportFines(String tu, String den, Callback<ReportDtos.Fines> callback);
+
+    // ---- Tuần 15: quản lý danh mục; id null = thêm mới ----
+
+    void listCategories(Callback<List<CategoryDto>> callback);
+
+    void saveCategory(String id, Map<String, Object> body, Callback<CategoryDto> callback);
+
+    void deleteCategory(String id, Callback<DeletedDto> callback);
+
+    void saveBook(String id, Map<String, Object> body, Callback<BookDetailDto> callback);
+
+    void deleteBook(String id, Callback<DeletedDto> callback);
+
+    void saveCopy(String sachId, String id, Map<String, Object> body, Callback<BookCopyDto> callback);
+
+    void deleteCopy(String id, Callback<DeletedDto> callback);
+
+    void saveReader(String id, Map<String, Object> body, Callback<ReaderDto> callback);
+
+    void deleteReader(String id, Callback<DeletedDto> callback);
 }

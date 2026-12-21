@@ -242,6 +242,7 @@ class MockLibraryRepository implements LibraryRepository {
   Future<PageResult<Book>> books(
     String token, {
     String keyword = '',
+    String? phanLoai,
     int page = 1,
   }) async {
     await _reader(token);
@@ -250,10 +251,32 @@ class MockLibraryRepository implements LibraryRepository {
     final term = keyword.trim().toLowerCase();
     return _page(
       all
-          .where((b) => '${b.nhanDe} ${b.tacGia}'.toLowerCase().contains(term))
+          .where(
+            (b) =>
+                (phanLoai == null || b.phanLoaiId == phanLoai) &&
+                '${b.nhanDe} ${b.tacGia}'.toLowerCase().contains(term),
+          )
           .toList(),
       page,
     );
+  }
+
+  /// Ba phân loại gốc trong backend/seed.sql.
+  @override
+  Future<List<Category>> categories(String token) async {
+    await _reader(token);
+    return [
+      for (final (i, (ma, ten)) in const [
+        ('KH', 'Khoa học'),
+        ('KN', 'Kỹ năng'),
+        ('VH', 'Văn học'),
+      ].indexed)
+        Category.fromJson({
+          'id': '40000000-0000-4000-8000-00000000000${const [2, 3, 1][i]}',
+          'ma': ma,
+          'ten': ten,
+        }),
+    ];
   }
 
   @override

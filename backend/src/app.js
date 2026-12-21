@@ -18,6 +18,9 @@ app.get('/health', asyncHandler(async (req, res) => {
 }));
 
 app.use('/api/v1/auth', express.json(), require('./modules/auth/routes'));
+app.use('/api/v1', require('./modules/catalog/categories'));
+app.use('/api/v1', require('./modules/catalog/manage'));
+app.use('/api/v1', require('./modules/readers/manage'));
 app.use('/api/v1/sach', require('./modules/catalog/routes'));
 app.use('/api/v1/ban-doc', require('./modules/readers/routes'));
 app.use('/api/v1', require('./modules/loans'));

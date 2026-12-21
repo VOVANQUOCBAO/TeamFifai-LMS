@@ -90,14 +90,26 @@ class LiveLibraryRepository implements LibraryRepository {
   Future<PageResult<Book>> books(
     String token, {
     String keyword = '',
+    String? phanLoai,
     int page = 1,
   }) => _parse(
     api.request(
       'sach',
       token: token,
-      query: {'tuKhoa': keyword, 'page': '$page', 'pageSize': '20'},
+      query: {
+        'tuKhoa': keyword,
+        'phanLoai': ?phanLoai,
+        'page': '$page',
+        'pageSize': '20',
+      },
     ),
     (j) => PageResult.fromJson(j, Book.fromJson),
+  );
+  @override
+  Future<List<Category>> categories(String token) => _parse(
+    api.request('phan-loai', token: token),
+    (j) =>
+        (j['data'] as List).map((e) => Category.fromJson(e as Json)).toList(),
   );
   @override
   Future<PageResult<Loan>> myLoans(String token, {int page = 1}) => _parse(

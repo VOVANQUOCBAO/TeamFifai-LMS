@@ -4,7 +4,9 @@ Hệ thống quản lý thư viện trường học cho đồ án INT4211: Andro
 
 **API đang chạy:** https://teamfifai-lms-api.onrender.com/health · base URL app `https://teamfifai-lms-api.onrender.com/api/v1/`
 
-**Trạng thái tuần 13 (nhánh `member2/integration`):** backend đủ API lưu thông (trả sách, phạt bậc thang, gia hạn, đặt trước và giữ 48 giờ, thu phạt, 4 báo cáo, job); Android có trang chủ theo vai trò ADMIN/THỦ THƯ và các màn Phiếu mượn, Nhận trả, Hàng đợi, Thu phạt, Báo cáo; Flutter có đặt trước, gia hạn, phạt, lịch sử. Kết quả kiểm thử và luồng demo: [docs/integration/tuan-13.md](docs/integration/tuan-13.md). Deploy và cách xử lý khi Supabase tạm dừng: [docs/deployment/README.md](docs/deployment/README.md). Tuần 11: [docs/integration/README.md](docs/integration/README.md). Tài khoản demo (mật khẩu `DemoLib!4211`): `admin@thuviendemo.test`, `thuthu@thuviendemo.test`, `bandoc@thuviendemo.test`.
+**Trạng thái tuần 15:** thêm quản lý danh mục gọi API thật trên Android (sách, bản sách theo mã cá biệt, bạn đọc kèm tài khoản đăng nhập, phân loại), lọc sách theo phân loại trên Flutter, hai APK release đã ký. Backend 42/42 test đạt. Danh sách API: [docs/api.md](docs/api.md). Kịch bản demo: [docs/demo/kich-ban-tuan-15.md](docs/demo/kich-ban-tuan-15.md). Tài khoản demo (mật khẩu `DemoLib!4211`): `admin@thuviendemo.test`, `thuthu@thuviendemo.test`, `bandoc@thuviendemo.test`.
+
+**Tuần 13:** backend đủ API lưu thông (trả sách, phạt bậc thang, gia hạn, đặt trước và giữ 48 giờ, thu phạt, 4 báo cáo, job); Android có trang chủ theo vai trò ADMIN/THỦ THƯ và các màn Phiếu mượn, Nhận trả, Hàng đợi, Thu phạt, Báo cáo; Flutter có đặt trước, gia hạn, phạt, lịch sử. Kết quả kiểm thử và luồng demo: [docs/integration/tuan-13.md](docs/integration/tuan-13.md). Deploy và cách xử lý khi Supabase tạm dừng: [docs/deployment/README.md](docs/deployment/README.md). Tuần 11: [docs/integration/README.md](docs/integration/README.md).
 
 ## Bắt đầu từ đâu
 

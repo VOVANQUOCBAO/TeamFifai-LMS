@@ -11,7 +11,9 @@ import com.google.gson.reflect.TypeToken;
 import com.teamfifai.libraryadmin.data.dto.BookCopyDto;
 import com.teamfifai.libraryadmin.data.dto.BookDetailDto;
 import com.teamfifai.libraryadmin.data.dto.BookDto;
+import com.teamfifai.libraryadmin.data.dto.CategoryDto;
 import com.teamfifai.libraryadmin.data.dto.DataResponse;
+import com.teamfifai.libraryadmin.data.dto.DeletedDto;
 import com.teamfifai.libraryadmin.data.dto.ErrorResponseDto;
 import com.teamfifai.libraryadmin.data.dto.FineDto;
 import com.teamfifai.libraryadmin.data.dto.IssueResultDto;
@@ -38,6 +40,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -335,6 +338,60 @@ public class MockLibraryRepository implements LibraryRepository {
             }
         }
         return response.data;
+    }
+
+    // ---- Tuần 15: chế độ DEMO không có máy chủ nên không ghi danh mục; báo rõ thay vì giả thành công ----
+
+    @Override
+    public void listCategories(Callback<List<CategoryDto>> callback) {
+        if (!authorized(callback)) return;
+        succeed(callback, new ArrayList<>());
+    }
+
+    private <T> void readOnly(Callback<T> callback) {
+        AppError error = new AppError(409, "CHE_DO_DEMO",
+            "Chế độ DEMO chỉ đọc. Hãy dùng bản nối máy chủ để thêm, sửa, xóa.");
+        main.postDelayed(() -> callback.onError(error), DELAY_MS);
+    }
+
+    @Override
+    public void saveCategory(String id, Map<String, Object> body, Callback<CategoryDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void deleteCategory(String id, Callback<DeletedDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void saveBook(String id, Map<String, Object> body, Callback<BookDetailDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void deleteBook(String id, Callback<DeletedDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void saveCopy(String sachId, String id, Map<String, Object> body, Callback<BookCopyDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void deleteCopy(String id, Callback<DeletedDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void saveReader(String id, Map<String, Object> body, Callback<ReaderDto> callback) {
+        readOnly(callback);
+    }
+
+    @Override
+    public void deleteReader(String id, Callback<DeletedDto> callback) {
+        readOnly(callback);
     }
 
     private <T> boolean authorized(Callback<T> callback) {

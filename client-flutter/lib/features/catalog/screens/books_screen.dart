@@ -17,6 +17,34 @@ class _BooksScreenState extends State<BooksScreen> {
   final _form = GlobalKey<FormState>();
   var _listKey = GlobalKey<PagedListState<Book>>();
   String _keyword = '';
+  String? _phanLoai;
+  List<Category> _categories = const [];
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+  }
+
+  /// Không tải được phân loại thì chỉ ẩn bộ lọc; danh sách sách tự báo lỗi mạng.
+  Future<void> _loadCategories() async {
+    try {
+      final result = await widget.session.repository.categories(
+        widget.session.current!.token,
+      );
+      if (mounted) setState(() => _categories = result);
+    } catch (_) {
+      if (mounted) setState(() => _categories = const []);
+    }
+  }
+
+  void _filter(String? id) {
+    if (id == _phanLoai) return;
+    setState(() {
+      _phanLoai = id;
+      _listKey = GlobalKey<PagedListState<Book>>();
+    });
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -30,14 +58,18 @@ class _BooksScreenState extends State<BooksScreen> {
       _keyword = _search.text.trim();
       _listKey = GlobalKey<PagedListState<Book>>();
     });
+    if (_categories.isEmpty) _loadCategories();
   }
 
   Future<void> _open(Book book) async {
     final result = await Navigator.push<String?>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            BookDetailScreen(session: widget.session, sachId: book.id),
+        builder: (_) => BookDetailScreen(
+          session: widget.session,
+          sachId: book.id,
+          categories: _categories,
+        ),
       ),
     );
     if (!mounted) return;
@@ -82,6 +114,24 @@ class _BooksScreenState extends State<BooksScreen> {
           ],
         ),
       ),
+      if (_categories.isNotEmpty)
+        SizedBox(
+          height: 48,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: _categories.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final c = i == 0 ? null : _categories[i - 1];
+              return ChoiceChip(
+                label: Text(c?.ten ?? 'Tất cả'),
+                selected: _phanLoai == c?.id,
+                onSelected: (_) => _filter(c?.id),
+              );
+            },
+          ),
+        ),
       Expanded(
         child: PagedList<Book>(
           key: _listKey,
@@ -89,6 +139,7 @@ class _BooksScreenState extends State<BooksScreen> {
           load: (page) => widget.session.repository.books(
             widget.session.current!.token,
             keyword: _keyword,
+            phanLoai: _phanLoai,
             page: page,
           ),
           emptyMessage: 'Không tìm thấy sách phù hợp. Thử từ khóa khác nhé.',

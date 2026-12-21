@@ -14,12 +14,15 @@ import androidx.annotation.NonNull;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.teamfifai.libraryadmin.R;
 import com.teamfifai.libraryadmin.config.AppConfig;
+import com.teamfifai.libraryadmin.data.dto.LoanDto;
+import com.teamfifai.libraryadmin.data.dto.PageResponse;
 import com.teamfifai.libraryadmin.data.dto.ReportDtos;
 import com.teamfifai.libraryadmin.data.repository.AppError;
 import com.teamfifai.libraryadmin.data.repository.LibraryRepository;
 import com.teamfifai.libraryadmin.data.repository.RepositoryProvider;
 import com.teamfifai.libraryadmin.ui.catalog.books.BooksActivity;
 import com.teamfifai.libraryadmin.ui.catalog.categories.CategoriesActivity;
+import com.teamfifai.libraryadmin.ui.catalog.manage.ManageBooksActivity;
 import com.teamfifai.libraryadmin.ui.common.StaffActivity;
 import com.teamfifai.libraryadmin.ui.fines.FinesActivity;
 import com.teamfifai.libraryadmin.ui.loans.LoansActivity;
@@ -30,7 +33,7 @@ import com.teamfifai.libraryadmin.util.Formatters;
 
 /**
  * Trang chủ sau đăng nhập. Chức năng hiện theo vai trò (yêu cầu C.1 mục 2): THU_THU thấy luồng lưu thông và
- * báo cáo; ADMIN thấy thêm Thu phạt, Bạn đọc, Danh mục, Nhân viên. Ẩn mục chỉ là trải nghiệm: backend mới chặn quyền.
+ * báo cáo; ADMIN thấy thêm Thu phạt, Bạn đọc, Phân loại và nút xóa. Ẩn mục chỉ là trải nghiệm: backend mới chặn quyền.
  */
 public class DashboardActivity extends StaffActivity {
     private static final int MENU_LOGOUT = 1;
@@ -63,6 +66,8 @@ public class DashboardActivity extends StaffActivity {
         LinearLayout tiles = findViewById(R.id.tiles);
         addTile(tiles, "Sách · Cho mượn", "Tìm nhan đề, xem bản rảnh, lập phiếu mượn",
             () -> startActivity(new Intent(this, BooksActivity.class)));
+        addTile(tiles, "Quản lý sách", "Thêm, sửa nhan đề và từng bản theo mã cá biệt, vị trí kệ",
+            () -> startActivity(new Intent(this, ManageBooksActivity.class)));
         addTile(tiles, "Phiếu mượn · Nhận trả", "Lọc đang mượn / quá hạn / đã trả, nhận trả, gia hạn",
             () -> openLoans(null));
         addTile(tiles, "Hàng đợi đặt trước", "Phát sách cho lượt đang giữ, hủy lượt",
@@ -72,17 +77,10 @@ public class DashboardActivity extends StaffActivity {
         if (session.isAdmin()) {
             addTile(tiles, "Thu phạt", "Khoản phạt chưa thu / đã thu, xác nhận đã thu",
                 () -> startActivity(new Intent(this, FinesActivity.class)));
-            addTile(tiles, "Bạn đọc (mẫu)", "Màn mẫu dữ liệu cục bộ, không ghi vào máy chủ",
+            addTile(tiles, "Bạn đọc", "Thêm thẻ và tài khoản, sửa hạn thẻ, khóa / mở khóa",
                 () -> startActivity(new Intent(this, ReadersActivity.class)));
-            addTile(tiles, "Danh mục (mẫu)", "Màn mẫu dữ liệu cục bộ, không ghi vào máy chủ",
+            addTile(tiles, "Phân loại sách", "Thêm, sửa, xóa phân loại",
                 () -> startActivity(new Intent(this, CategoriesActivity.class)));
-            addTile(tiles, "Quản lý nhân viên", "Chỉ ADMIN thấy mục này",
-                () -> new MaterialAlertDialogBuilder(this)
-                    .setTitle("Quản lý nhân viên")
-                    .setMessage("Tài khoản ADMIN/THU_THU hiện tạo bằng seed của backend. API quản trị nhân viên "
-                        + "không nằm trong phạm vi tuần 13, nên app chưa có màn sửa tài khoản.")
-                    .setPositiveButton("Đóng", null)
-                    .show());
         }
     }
 
@@ -98,7 +96,6 @@ public class DashboardActivity extends StaffActivity {
             @Override
             public void onSuccess(ReportDtos.Overdue o) {
                 setText(R.id.txtKpiLoans, String.valueOf(o.soDangMuon));
-                setText(R.id.txtKpiOverdue, String.valueOf(o.soQuaHan));
                 txtKpiNote.setText("Chạm ô số liệu để mở danh sách tương ứng.");
             }
 
@@ -106,6 +103,18 @@ public class DashboardActivity extends StaffActivity {
             public void onError(AppError error) {
                 if (handleAuthError(error)) return;
                 txtKpiNote.setText("Chưa tải được số liệu: " + error.userMessage());
+            }
+        });
+        // Báo cáo quá hạn đếm cả phiếu đã trả trễ; ô này chỉ đếm phiếu đang quá hạn, khớp danh sách mở ra khi chạm.
+        repository.listLoans("QUA_HAN", null, 1, 1, new LibraryRepository.Callback<PageResponse<LoanDto>>() {
+            @Override
+            public void onSuccess(PageResponse<LoanDto> p) {
+                setText(R.id.txtKpiOverdue, String.valueOf(p.meta.total));
+            }
+
+            @Override
+            public void onError(AppError error) {
+                handleAuthError(error);
             }
         });
         repository.reportFines(null, null, new LibraryRepository.Callback<ReportDtos.Fines>() {

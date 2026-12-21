@@ -12,7 +12,9 @@ abstract class LibraryRepository {
   Future<PageResult<Book>> books(
     String token, {
     String keyword = '',
+    String? phanLoai,
     int page = 1,
   });
+  Future<List<Category>> categories(String token);
   Future<PageResult<Loan>> myLoans(String token, {int page = 1});
 }

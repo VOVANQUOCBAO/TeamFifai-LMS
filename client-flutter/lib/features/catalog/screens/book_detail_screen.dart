@@ -8,10 +8,12 @@ import '../../../shared/widgets/library_ui.dart';
 class BookDetailScreen extends StatefulWidget {
   final SessionController session;
   final String sachId;
+  final List<Category> categories;
   const BookDetailScreen({
     super.key,
     required this.session,
     required this.sachId,
+    this.categories = const [],
   });
   @override
   State<BookDetailScreen> createState() => _BookDetailScreenState();
@@ -90,7 +92,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             const SizedBox(height: 12),
             Text('NXB: ${b.nxb ?? 'Chưa cập nhật'} · Năm: ${b.namXb ?? '—'}'),
             Text('ISBN: ${b.isbn ?? 'Chưa cập nhật'}'),
-            Text('Mã phân loại: ${b.phanLoaiId}'),
+            for (final c in widget.categories)
+              if (c.id == b.phanLoaiId) Text('Phân loại: ${c.ten}'),
             const SizedBox(height: 12),
             Text(
               '${b.soBanRanh} bản rảnh',

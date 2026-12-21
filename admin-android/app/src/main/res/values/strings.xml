@@ -43,4 +43,10 @@
     <string name="chart_hot_title">Sách mượn nhiều nhất</string>
     <string name="chart_fines_title">Tiền phạt theo tháng</string>
     <string name="unborrowed_title">Sách chưa ai mượn</string>
+    <string name="save">Lưu</string>
+    <string name="delete">Xóa</string>
+    <string name="manage_books_title">Quản lý sách</string>
+    <string name="copies_title">Bản sách theo mã cá biệt</string>
+    <string name="readers_title">Quản lý bạn đọc</string>
+    <string name="categories_title">Phân loại sách</string>
 </resources>

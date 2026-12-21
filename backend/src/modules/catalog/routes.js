@@ -38,8 +38,8 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json({ data: result.data, meta: { page, pageSize, total: Number(result.total) } });
 }));
 
-router.get('/:id', asyncHandler(async (req, res) => {
-  if (!uuidPattern.test(req.params.id)) throw invalidData();
+/** Nhan đề kèm các bản sách; null nếu không có. */
+async function findBook(id) {
   const { rows: [result] } = await pool.query(`
     SELECT row_to_json(book) AS data FROM (
       SELECT ${bookFields},
@@ -53,9 +53,16 @@ router.get('/:id', asyncHandler(async (req, res) => {
         ), '[]') AS "banSach"
       FROM sach s WHERE s.id = $1
     ) book
-  `, [req.params.id]);
-  if (!result) throw new ApiError(404, 'KHONG_TIM_THAY', 'Không tìm thấy sách.');
-  res.json(result);
+  `, [id]);
+  return result?.data ?? null;
+}
+
+router.get('/:id', asyncHandler(async (req, res) => {
+  if (!uuidPattern.test(req.params.id)) throw invalidData();
+  const data = await findBook(req.params.id);
+  if (!data) throw new ApiError(404, 'KHONG_TIM_THAY', 'Không tìm thấy sách.');
+  res.json({ data });
 }));
 
 module.exports = router;
+module.exports.findBook = findBook;

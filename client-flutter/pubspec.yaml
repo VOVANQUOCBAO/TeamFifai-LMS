@@ -1,5 +1,5 @@
 name: teamfifai_client
-description: TeamFifai library reader app - week 11.
+description: TeamFifai library reader app.
 publish_to: none
 version: 1.0.0+1
 environment:

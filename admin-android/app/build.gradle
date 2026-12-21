@@ -17,6 +17,11 @@ if (appMode == 'live') {
     }
 }
 
+// Khóa ký bản release nằm ngoài Git (keystore.properties và *.jks trong .gitignore).
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
 android {
     namespace 'com.teamfifai.libraryadmin'
     compileSdk 36
@@ -24,10 +29,23 @@ android {
         applicationId 'com.teamfifai.libraryadmin'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '0.13.0'
+        versionCode 4
+        versionName '1.0.0'
         buildConfigField 'String', 'APP_MODE', "\"${appMode}\""
         buildConfigField 'String', 'API_BASE_URL', "\"${apiBaseUrl}\""
+    }
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release { if (keystoreFile.exists()) signingConfig signingConfigs.release }
     }
     buildFeatures { buildConfig true }
     compileOptions {
